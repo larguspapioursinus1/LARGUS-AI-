@@ -1,0 +1,6 @@
+{
+  "name": "Largus AI",
+  "description": "Voice majordomo powered by Gemini Koda real-time audio streaming with automatic call startup and built-in workspace tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

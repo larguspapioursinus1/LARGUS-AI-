@@ -1,0 +1,216 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user's Largus AI bot identity, voice preferences, and 9-month learning metadata.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID matching document ID."
+        },
+        "botName": {
+          "type": "string",
+          "description": "Custom display name for the voice bot (1-40 chars)."
+        },
+        "botPreset": {
+          "type": "string",
+          "enum": ["majordomo", "assistant", "companion", "builder"],
+          "description": "Selected bot behavioral preset."
+        },
+        "customBotPrompt": {
+          "type": "string",
+          "description": "Optional custom system directive for the bot (0-500 chars)."
+        },
+        "voicePersona": {
+          "type": "string",
+          "enum": ["Koda", "Orus", "Charon", "Fenrir"],
+          "description": "Selected Gemini Live voice persona."
+        },
+        "autoStartCall": {
+          "type": "boolean",
+          "description": "Automatically open Koda live audio call on launch."
+        },
+        "speakResponses": {
+          "type": "boolean",
+          "description": "Play Koda audio responses aloud."
+        },
+        "probingEnabled": {
+          "type": "boolean",
+          "description": "Enable subtle 9-month preference check-ins."
+        },
+        "waveIntensity": {
+          "type": "number",
+          "description": "Iridescent sine-wave visual intensity (0.5 to 1.6)."
+        },
+        "reducedMotion": {
+          "type": "boolean",
+          "description": "Calm waveform motion for accessibility."
+        },
+        "learningStartMs": {
+          "type": "integer",
+          "description": "Epoch millisecond start of the 270-day adaptive learning cycle."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on update."
+        }
+      },
+      "required": [
+        "userId",
+        "botName",
+        "botPreset",
+        "customBotPrompt",
+        "voicePersona",
+        "autoStartCall",
+        "speakResponses",
+        "probingEnabled",
+        "waveIntensity",
+        "reducedMotion",
+        "learningStartMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BotTask": {
+      "title": "BotTask",
+      "description": "User-authored bot task or reminder synced across devices.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Task description (1-200 chars)."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the task has been completed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on update."
+        }
+      },
+      "required": ["title", "completed", "createdAt", "updatedAt"]
+    },
+    "LearnedFact": {
+      "title": "LearnedFact",
+      "description": "User preference stored in the 9-month adaptive learning profile.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "Learned user preference or priority (1-300 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        }
+      },
+      "required": ["text", "createdAt"]
+    },
+    "PolderEntry": {
+      "title": "PolderEntry",
+      "description": "Two-channel Bbz/Polder bookkeeping entry strictly separated into Channel A (Household) or Channel B (Business).",
+      "type": "object",
+      "properties": {
+        "channel": {
+          "type": "string",
+          "enum": ["A", "B"],
+          "description": "Ledger channel: A (Household) or B (Business)."
+        },
+        "label": {
+          "type": "string",
+          "description": "Entry description (1-120 chars)."
+        },
+        "amountEur": {
+          "type": "number",
+          "description": "Amount in EUR (0 to 10,000,000)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        }
+      },
+      "required": ["channel", "label", "amountEur", "createdAt"]
+    },
+    "SessionNote": {
+      "title": "SessionNote",
+      "description": "Session attachment record or quick note saved during a voice call.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "Note or attachment summary (1-500 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        }
+      },
+      "required": ["text", "createdAt"]
+    },
+    "TranscriptTurn": {
+      "title": "TranscriptTurn",
+      "description": "Spoken or typed conversation turn between the user and the Koda voice bot.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["user", "koda", "system"],
+          "description": "Speaker or event role."
+        },
+        "text": {
+          "type": "string",
+          "description": "Transcript content (1-4000 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        }
+      },
+      "required": ["role", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user bot settings and learning profile document."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/BotTask" },
+      "description": "Per-user bot tasks and reminders."
+    },
+    "/users/{userId}/facts/{factId}": {
+      "schema": { "$ref": "#/entities/LearnedFact" },
+      "description": "Per-user 9-month adaptive memory facts."
+    },
+    "/users/{userId}/polder_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/PolderEntry" },
+      "description": "Per-user Polder two-channel ledger entries."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/SessionNote" },
+      "description": "Per-user session notes and attachment logs."
+    },
+    "/users/{userId}/transcripts/{turnId}": {
+      "schema": { "$ref": "#/entities/TranscriptTurn" },
+      "description": "Per-user voice and chat transcript history."
+    }
+  }
+}

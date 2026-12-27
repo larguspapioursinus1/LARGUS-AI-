@@ -1,0 +1,214 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all access unless explicitly permitted below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL PRIMITIVES ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(val) {
+      return val is timestamp && val <= request.time;
+    }
+
+    // --- ENTITY VALIDATION BLUEPRINTS ---
+    function isValidUserProfile(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.botName is string && data.botName.size() >= 1 && data.botName.size() <= 40 &&
+             data.botPreset is string && data.botPreset in ['majordomo', 'assistant', 'companion', 'builder'] &&
+             data.customBotPrompt is string && data.customBotPrompt.size() <= 500 &&
+             data.voicePersona is string && data.voicePersona in ['Koda', 'Orus', 'Charon', 'Fenrir'] &&
+             data.autoStartCall is bool &&
+             data.speakResponses is bool &&
+             data.probingEnabled is bool &&
+             data.waveIntensity is number && data.waveIntensity >= 0.5 && data.waveIntensity <= 1.6 &&
+             data.reducedMotion is bool &&
+             data.learningStartMs is int && data.learningStartMs > 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBotTask(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.completed is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLearnedFact(data) {
+      return data.text is string && data.text.size() >= 1 && data.text.size() <= 300 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidPolderEntry(data) {
+      return data.channel is string && data.channel in ['A', 'B'] &&
+             data.label is string && data.label.size() >= 1 && data.label.size() <= 120 &&
+             data.amountEur is number && data.amountEur >= 0 && data.amountEur <= 10000000 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidSessionNote(data) {
+      return data.text is string && data.text.size() >= 1 && data.text.size() <= 500 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidTranscriptTurn(data) {
+      return data.role is string && data.role in ['user', 'koda', 'system'] &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 4000 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // --- USER PROFILE & SETTINGS ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'botName', 'botPreset', 'customBotPrompt',
+                         'voicePersona', 'autoStartCall', 'speakResponses',
+                         'probingEnabled', 'waveIntensity', 'reducedMotion',
+                         'learningStartMs', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'botName', 'botPreset', 'customBotPrompt',
+                         'voicePersona', 'autoStartCall', 'speakResponses',
+                         'probingEnabled', 'waveIntensity', 'reducedMotion',
+                         'learningStartMs', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isValidUserProfile(incoming(), userId) &&
+                       isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'botName', 'botPreset', 'customBotPrompt',
+                         'voicePersona', 'autoStartCall', 'speakResponses',
+                         'probingEnabled', 'waveIntensity', 'reducedMotion',
+                         'learningStartMs', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // --- BOT TASKS ---
+      match /tasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(taskId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(taskId) &&
+                         incoming().keys().hasAll(['title', 'completed', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['title', 'completed', 'createdAt', 'updatedAt']) &&
+                         isValidBotTask(incoming());
+
+        allow update: if isValidBotTask(incoming()) &&
+                         isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(taskId) &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'completed', 'updatedAt'])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(taskId);
+      }
+
+      // --- 9-MONTH ADAPTIVE MEMORY FACTS ---
+      match /facts/{factId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(factId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(factId) &&
+                         incoming().keys().hasAll(['text', 'createdAt']) &&
+                         incoming().keys().hasOnly(['text', 'createdAt']) &&
+                         isValidLearnedFact(incoming());
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(factId);
+      }
+
+      // --- POLDER TWO-CHANNEL LEDGER ---
+      match /polder_entries/{entryId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(entryId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(entryId) &&
+                         incoming().keys().hasAll(['channel', 'label', 'amountEur', 'createdAt']) &&
+                         incoming().keys().hasOnly(['channel', 'label', 'amountEur', 'createdAt']) &&
+                         isValidPolderEntry(incoming());
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(entryId);
+      }
+
+      // --- SESSION NOTES & ATTACHMENTS ---
+      match /notes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(noteId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(noteId) &&
+                         incoming().keys().hasAll(['text', 'createdAt']) &&
+                         incoming().keys().hasOnly(['text', 'createdAt']) &&
+                         isValidSessionNote(incoming());
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(noteId);
+      }
+
+      // --- VOICE & BOT TRANSCRIPT HISTORY ---
+      match /transcripts/{turnId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(turnId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(turnId) &&
+                         incoming().keys().hasAll(['role', 'text', 'createdAt']) &&
+                         incoming().keys().hasOnly(['role', 'text', 'createdAt']) &&
+                         isValidTranscriptTurn(incoming());
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(turnId);
+      }
+    }
+  }
+}

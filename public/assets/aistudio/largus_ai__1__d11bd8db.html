@@ -1,0 +1,2639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Largus AI — Enterprise Voice Majordomo &amp; Builder Suite</title>
+  <meta name="theme-color" content="#03050a">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            obsidian: '#03050a',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #03050a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: #f8fafc;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .obsidian-stage {
+      background:
+        radial-gradient(ellipse 74% 38% at 50% 54%, rgba(59, 130, 246, 0.11) 0%, rgba(168, 85, 247, 0.065) 38%, rgba(3, 5, 10, 0) 74%),
+        radial-gradient(circle at 50% 48%, rgba(34, 211, 238, 0.055) 0%, rgba(3, 5, 10, 0) 56%),
+        #03050a;
+    }
+
+    #waveWrap {
+      width: 100%;
+      height: clamp(220px, 40vh, 420px);
+      min-height: 220px;
+      position: relative;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    #waveBtn {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      display: block;
+      position: relative;
+      outline: none;
+    }
+
+    #waveCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .glass-drawer {
+      background: rgba(8, 11, 19, 0.90);
+      backdrop-filter: blur(32px);
+      -webkit-backdrop-filter: blur(32px);
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-modal {
+      background: rgba(8, 11, 19, 0.94);
+      backdrop-filter: blur(36px);
+      -webkit-backdrop-filter: blur(36px);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    .glass-btn {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .glass-btn:hover {
+      background: rgba(255, 255, 255, 0.10);
+      border-color: rgba(255, 255, 255, 0.20);
+    }
+
+    .live-pill {
+      background: rgba(12, 17, 29, 0.80);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+    }
+
+    .live-pill.on-call {
+      border-color: rgba(56, 189, 248, 0.42);
+      box-shadow:
+        0 0 28px rgba(59, 130, 246, 0.22),
+        0 0 60px rgba(34, 211, 238, 0.09),
+        inset 0 0 18px rgba(56, 189, 248, 0.08);
+    }
+
+    .live-pill:focus-within {
+      border-color: rgba(96, 165, 250, 0.60);
+      box-shadow:
+        0 0 34px rgba(59, 130, 246, 0.28),
+        0 0 70px rgba(168, 85, 247, 0.12);
+    }
+
+    #actionTray {
+      background: rgba(12, 17, 29, 0.90);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    #actionTray.tray-hidden {
+      opacity: 0;
+      transform: translateY(10px) scale(0.97);
+      pointer-events: none;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+    .switch-input:checked + .switch-track {
+      background: linear-gradient(90deg, #06b6d4, #6366f1);
+    }
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .switch-input:checked + .switch-track .switch-thumb {
+      transform: translateX(18px);
+    }
+
+    details.manual-item summary { list-style: none; cursor: pointer; }
+    details.manual-item summary::-webkit-details-marker { display: none; }
+    details.manual-item[open] summary .chev { transform: rotate(180deg); }
+    .chev { transition: transform 0.2s ease; }
+
+    .nice-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .nice-scroll::-webkit-scrollbar-track { background: transparent; }
+    .nice-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.13); border-radius: 999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .tab-btn[aria-selected="true"] {
+      background: rgba(255, 255, 255, 0.10);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    #gesturePrompt {
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    #gesturePrompt.hidden-prompt {
+      opacity: 0;
+      transform: translateY(-4px);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="obsidian-stage flex flex-col justify-between min-h-screen select-none">
+
+  <!-- Top Bar -->
+  <header class="relative z-20 flex items-center justify-between px-5 sm:px-9 pt-5 pb-2 shrink-0">
+    <div class="flex items-center gap-2.5 opacity-95">
+      <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></span>
+      <span class="text-xs font-semibold tracking-[0.26em] text-slate-100 uppercase">Largus</span>
+      <span class="hidden sm:inline-block text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-400/20">GEMINI</span>
+    </div>
+
+    <div id="callStatusPill" class="glass-btn px-3.5 py-1.5 rounded-full text-[11px] font-mono text-emerald-200 flex items-center gap-2">
+      <span id="callDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse"></span>
+      <span id="callStatusText">Live · Connected</span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="topKeyBadge" type="button" aria-label="Configure Gemini API Key"
+        class="glass-btn px-3 py-1.5 rounded-full text-[11px] font-mono text-amber-200 border border-amber-400/30 hover:bg-amber-500/15 flex items-center gap-1.5 transition">
+        <span id="topKeyDot" class="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
+        <span id="topKeyText" class="hidden sm:inline">Missing Key</span>
+        <span class="sm:hidden">Key</span>
+      </button>
+
+      <button id="openSettingsBtn" type="button" aria-label="Open Settings"
+        class="glass-btn w-10 h-10 rounded-full flex items-center justify-center text-slate-300 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400">
+        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Center Stage: Majordomo Prompt + 4K Iridescent Ribbon Waveform -->
+  <main class="relative z-10 flex-1 flex flex-col items-center justify-center min-h-0 w-full -mt-4">
+    <div class="w-full max-w-3xl px-6 text-center mb-1 sm:mb-2 select-text">
+      <h1 id="mainPrompt" role="status" aria-live="polite"
+        style="font-size: clamp(22px, 3.2vw, 38px);"
+        class="font-normal tracking-[-0.02em] leading-snug text-[#f8fafc] transition-opacity duration-300">
+        Good evening, sir. Largus speaking. How may I assist you?
+      </h1>
+      <p id="statusSub" class="mt-2 text-sm sm:text-base font-normal tracking-wide text-[#94a3b8] transition-colors duration-300">
+        Listening...
+      </p>
+
+      <!-- Minimal one-tap autoplay/mic unlock prompt -->
+      <div id="gesturePrompt" class="hidden-prompt mt-3 flex justify-center">
+        <button id="unlockVoiceBtn" type="button"
+          class="glass-btn px-4 py-1.5 rounded-full text-xs font-medium text-cyan-200 border border-cyan-400/30 shadow-[0_0_24px_rgba(34,211,238,0.16)] flex items-center gap-2 hover:bg-cyan-500/15 transition">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan-300 animate-pulse"></span>
+          Tap anywhere to unmute &amp; start voice
+        </button>
+      </div>
+
+      <!-- One-tap missing API key prompt -->
+      <div id="missingKeyPrompt" hidden class="mt-3 flex justify-center">
+        <button id="openKeyFromPromptBtn" type="button"
+          class="glass-btn px-4 py-1.5 rounded-full text-xs font-medium text-amber-200 border border-amber-400/35 shadow-[0_0_24px_rgba(251,191,36,0.14)] flex items-center gap-2 hover:bg-amber-500/15 transition">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          Open Settings &amp; paste Gemini API key
+        </button>
+      </div>
+    </div>
+
+    <div id="waveWrap">
+      <button id="waveBtn" type="button" aria-label="Toggle mute or resume call with Largus">
+        <canvas id="waveCanvas"></canvas>
+      </button>
+    </div>
+  </main>
+
+  <!-- Bottom Floating Pill Bar + Quick-Action Tray -->
+  <footer class="relative z-20 w-full px-4 sm:px-6 pb-6 sm:pb-8 pt-2 flex flex-col items-center gap-3 shrink-0">
+
+    <!-- Horizontal Quick-Action Tray (+) -->
+    <div id="actionTray" class="tray-hidden w-full max-w-2xl rounded-3xl px-3 py-2.5 flex items-center justify-start sm:justify-center gap-1.5 overflow-x-auto no-scrollbar">
+      <button type="button" data-action="studios" class="flex flex-col items-center gap-1.5 px-3 py-2 rounded-2xl hover:bg-white/10 text-slate-100 transition shrink-0 min-w-[82px]">
+        <svg class="w-5 h-5 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>
+        <span class="text-[11px] font-medium">Website Studio</span>
+      </button>
+      <button type="button" data-action="appmaker" class="flex flex-col items-center gap-1.5 px-3 py-2 rounded-2xl hover:bg-white/10 text-slate-100 transition shrink-0 min-w-[78px]">
+        <svg class="w-5 h-5 text-fuchsia-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        <span class="text-[11px] font-medium">App Maker</span>
+      </button>
+      <div class="w-px h-8 bg-white/10 shrink-0 mx-0.5"></div>
+      <button type="button" data-action="camera" class="flex flex-col items-center gap-1.5 px-3 py-2 rounded-2xl hover:bg-white/10 text-slate-200 transition shrink-0 min-w-[66px]">
+        <svg class="w-5 h-5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span class="text-[11px] font-medium">Camera</span>
+      </button>
+      <button type="button" data-action="screen" class="flex flex-col items-center gap-1.5 px-3 py-2 rounded-2xl hover:bg-white/10 text-slate-200 transition shrink-0 min-w-[76px]">
+        <svg class="w-5 h-5 text-blue-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M12 7v6M9.5 9.5L12 7l2.5 2.5"/></svg>
+        <span class="text-[11px] font-medium">Screen share</span>
+      </button>
+      <button type="button" data-action="photos" class="flex flex-col items-center gap-1.5 px-3 py-2 rounded-2xl hover:bg-white/10 text-slate-200 transition shrink-0 min-w-[64px]">
+        <svg class="w-5 h-5 text-violet-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        <span class="text-[11px] font-medium">Photos</span>
+      </button>
+      <button type="button" data-action="files" class="flex flex-col items-center gap-1.5 px-3 py-2 rounded-2xl hover:bg-white/10 text-slate-200 transition shrink-0 min-w-[60px]">
+        <svg class="w-5 h-5 text-pink-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+        <span class="text-[11px] font-medium">Files</span>
+      </button>
+      <button type="button" data-action="drive" class="flex flex-col items-center gap-1.5 px-3 py-2 rounded-2xl hover:bg-white/10 text-slate-200 transition shrink-0 min-w-[60px]">
+        <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8.5 14.5H15L6.5 3z"/><path d="M3.5 17.5L9 8l2.8 4.8L6.3 21H3.5z"/><path d="M9.5 17.5H20.5L18.5 21H7.5z"/></svg>
+        <span class="text-[11px] font-medium">Drive</span>
+      </button>
+    </div>
+
+    <!-- Floating Live Pill Bar -->
+    <form id="chatForm" class="live-pill on-call w-full max-w-xl rounded-full flex items-center pl-2 pr-2 py-1.5 gap-1.5">
+      <button id="plusBtn" type="button" aria-expanded="false" aria-label="Open builders and attachments tray"
+        class="w-10 h-10 rounded-full flex items-center justify-center text-slate-200 hover:text-white hover:bg-white/10 transition shrink-0">
+        <svg id="plusIcon" class="w-5 h-5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </button>
+
+      <input id="textInput" type="text" autocomplete="off" enterkeyhint="send" dir="auto"
+        placeholder="Ask Largus..."
+        aria-label="Ask Largus"
+        class="flex-1 bg-transparent border-0 outline-none text-slate-100 placeholder-slate-400/75 text-sm sm:text-[15px] font-normal min-h-[40px] px-1 select-text">
+
+      <button id="pillMicBtn" type="button" aria-label="Toggle microphone"
+        class="w-10 h-10 rounded-full flex items-center justify-center text-cyan-300 bg-cyan-500/15 hover:bg-cyan-500/25 transition shrink-0">
+        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="2" width="6" height="12" rx="3"/>
+          <path d="M5 10a7 7 0 0 0 14 0"/>
+          <path d="M12 17v5"/>
+        </svg>
+      </button>
+
+      <button id="callEndBtn" type="button" aria-label="End call"
+        class="w-10 h-10 rounded-full flex items-center justify-center text-slate-200 bg-white/10 hover:bg-rose-500/30 hover:text-rose-200 transition shrink-0">
+        <svg id="callEndIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </form>
+
+    <input id="filePicker" type="file" hidden accept=".txt,.md,.csv,.json,.pdf,image/*">
+  </footer>
+
+  <!-- Non-blocking Toast -->
+  <div id="toast" role="status" aria-live="polite"
+    class="fixed top-20 left-1/2 -translate-x-1/2 z-[120] max-w-[90vw] text-center px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-slate-900/95 border border-white/15 text-cyan-200 shadow-2xl pointer-events-none opacity-0 transition-opacity duration-300">
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- COMMERCIAL SAAS SETTINGS DRAWER (5 Clean Apple/Linear-Style Tabs)       -->
+  <!-- ====================================================================== -->
+  <div id="settingsBackdrop" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 flex justify-end">
+    <aside id="settingsDrawer" role="dialog" aria-modal="true" aria-labelledby="settingsHeading"
+      class="glass-drawer w-full max-w-3xl h-full flex flex-col translate-x-full transition-transform duration-300 ease-out shadow-2xl">
+
+      <!-- Drawer Header -->
+      <div class="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-white/[0.08] shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/20 to-violet-500/20 border border-white/10 flex items-center justify-center text-cyan-300">
+            <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </div>
+          <div>
+            <h2 id="settingsHeading" class="text-base sm:text-lg font-semibold text-white tracking-tight leading-tight">Largus Workspace</h2>
+            <p class="text-[11px] text-slate-400">Powered by Gemini · Voice, builders, billing, privacy &amp; help</p>
+          </div>
+        </div>
+        <button id="closeSettingsBtn" type="button" aria-label="Close Settings"
+          class="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Crisp Segmented Tab Bar -->
+      <nav role="tablist" aria-label="Settings sections"
+        class="flex items-center gap-1.5 px-5 sm:px-7 py-3 border-b border-white/[0.06] overflow-x-auto no-scrollbar shrink-0 bg-white/[0.015]">
+        <button type="button" role="tab" data-tab="general" aria-selected="true"
+          class="tab-btn px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 border border-transparent hover:text-slate-200 transition whitespace-nowrap">
+          General &amp; Voice
+        </button>
+        <button type="button" role="tab" data-tab="workspace" aria-selected="false"
+          class="tab-btn px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 border border-transparent hover:text-slate-200 transition whitespace-nowrap">
+          Workspace &amp; Builders
+        </button>
+        <button type="button" role="tab" data-tab="billing" aria-selected="false"
+          class="tab-btn px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 border border-transparent hover:text-slate-200 transition whitespace-nowrap">
+          Billing &amp; Account
+        </button>
+        <button type="button" role="tab" data-tab="privacy" aria-selected="false"
+          class="tab-btn px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 border border-transparent hover:text-slate-200 transition whitespace-nowrap">
+          Memory &amp; Privacy
+        </button>
+        <button type="button" role="tab" data-tab="help" aria-selected="false"
+          class="tab-btn px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 border border-transparent hover:text-slate-200 transition whitespace-nowrap">
+          Help &amp; Manuals
+        </button>
+      </nav>
+
+      <!-- Tab Panels Container -->
+      <div class="nice-scroll flex-1 overflow-y-auto px-5 sm:px-7 py-6 select-text">
+
+        <!-- TAB 1: General & Voice -->
+        <section id="panel-general" role="tabpanel" class="space-y-5">
+
+          <!-- Dedicated Gemini API Key Card -->
+          <div id="apiKeyCard" class="rounded-2xl bg-gradient-to-br from-amber-500/10 via-slate-900/60 to-cyan-500/10 border border-amber-400/30 p-4 space-y-3.5 transition-colors duration-300">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+                </svg>
+                <h3 class="text-sm font-semibold text-white">Gemini API Key</h3>
+              </div>
+              <span id="apiKeyStatusBadge" class="inline-flex items-center gap-1.5 text-[10px] font-mono px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/30">
+                <span id="apiKeyStatusDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                <span id="apiKeyStatusText">Missing Key — Required for Live Gemini</span>
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1">
+                <input id="optGeminiKey" type="password" autocomplete="off" spellcheck="false"
+                  placeholder="Paste your Gemini API key here (AIza...)"
+                  aria-label="Gemini API key"
+                  class="w-full rounded-xl bg-slate-950/90 border border-white/15 pl-3 pr-10 py-2.5 text-xs font-mono text-slate-100 placeholder-slate-500 outline-none focus:border-cyan-400">
+                <button id="toggleKeyVisBtn" type="button" aria-label="Show API key" title="Show/Hide API key"
+                  class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition">
+                  <svg id="eyeIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-[11px] text-slate-400">Stored only in this browser. Get a key from <a href="https://aistudio.google.com" target="_blank" rel="noopener" class="text-cyan-300 hover:text-cyan-200 underline underline-offset-2">Google AI Studio</a>.</p>
+              <div class="flex items-center gap-2 shrink-0">
+                <button id="clearKeyBtn" type="button"
+                  class="px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white/10 hover:bg-rose-500/20 text-slate-200 hover:text-rose-200 border border-white/10 hover:border-rose-400/25 transition">
+                  Clear
+                </button>
+                <button id="saveKeyBtn" type="button"
+                  class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition">
+                  Save Key
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Voice Engine · Powered by Gemini -->
+          <div class="rounded-2xl bg-gradient-to-br from-cyan-500/10 via-blue-500/5 to-violet-500/10 border border-cyan-400/25 p-4 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-semibold text-white">Voice Engine · Powered by Gemini</h3>
+                  <span id="voiceEngineBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/25">FALLBACK · KODA</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">Warm, resonant African American male baritone persona with automatic device speech fallback.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="optVoiceEngine" class="block text-xs font-medium text-slate-300 mb-1.5">Engine mode</label>
+                <select id="optVoiceEngine" class="w-full rounded-xl bg-slate-950/90 border border-white/12 px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-cyan-400">
+                  <option value="gemini">Gemini Native Voice (TTS API)</option>
+                  <option value="device">Device Speech (Fallback)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="optVoicePersona" class="block text-xs font-medium text-slate-300 mb-1.5">Voice Persona</label>
+                <select id="optVoicePersona" class="w-full rounded-xl bg-slate-950/90 border border-white/12 px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-cyan-400">
+                  <option value="Koda" selected>Koda · African American Male (Deep Baritone)</option>
+                  <option value="Orus">Orus · Firm Baritone</option>
+                  <option value="Charon">Charon · Warm Conversational Male</option>
+                  <option value="Fenrir">Fenrir · Executive Crisp Baritone</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-black/35 border border-white/[0.06] px-3.5 py-2.5 flex items-center justify-between gap-3 flex-wrap">
+              <div class="text-[11px] text-slate-300">
+                <span class="font-mono text-cyan-300">Profile:</span>
+                <span id="personaMeta">Koda · Warm, resonant African American male baritone · pitch 0.82 · rate 0.96×</span>
+              </div>
+              <button id="testVoiceBtn" type="button"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition shrink-0 flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                Test Koda
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-semibold text-white">Voice &amp; Call Behavior</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Tune how Largus greets you, speaks, and listens during a live session.</p>
+          </div>
+
+          <div class="rounded-2xl bg-white/[0.03] border border-white/[0.07] divide-y divide-white/[0.06]">
+            <label class="flex items-center justify-between gap-4 p-4 cursor-pointer">
+              <div>
+                <div class="text-sm font-medium text-slate-100">Auto-start call on open</div>
+                <div class="text-xs text-slate-400 mt-0.5">Enter Live · Connected immediately when the app launches.</div>
+              </div>
+              <input id="optAutoCall" type="checkbox" class="switch-input sr-only">
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </label>
+
+            <label class="flex items-center justify-between gap-4 p-4 cursor-pointer">
+              <div>
+                <div class="text-sm font-medium text-slate-100">Speak responses aloud</div>
+                <div class="text-xs text-slate-400 mt-0.5">Use Gemini Native Voice or your tuned device baritone voice.</div>
+              </div>
+              <input id="optSpeak" type="checkbox" class="switch-input sr-only">
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </label>
+
+            <label class="flex items-center justify-between gap-4 p-4 cursor-pointer">
+              <div>
+                <div class="text-sm font-medium text-slate-100">Subtle 9-month check-ins</div>
+                <div class="text-xs text-slate-400 mt-0.5">Weave polite, occasional questions to learn your priorities over time.</div>
+              </div>
+              <input id="optProbing" type="checkbox" class="switch-input sr-only">
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </label>
+          </div>
+
+          <div class="rounded-2xl bg-white/[0.03] border border-white/[0.07] p-4 space-y-4">
+            <div>
+              <label for="optVoice" class="block text-xs font-medium text-slate-300 mb-1.5">Device Fallback Voice</label>
+              <select id="optVoice" class="w-full rounded-xl bg-slate-950/90 border border-white/12 px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-cyan-400">
+                <option value="">Auto-Select Deepest English Male</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <div class="flex items-center justify-between text-xs text-slate-300 mb-1.5">
+                  <label for="optPitch" class="font-medium">Depth / Pitch</label>
+                  <span id="pitchLabel" class="font-mono text-cyan-300">0.82</span>
+                </div>
+                <input id="optPitch" type="range" min="0.70" max="1.15" step="0.01" class="w-full accent-cyan-400">
+              </div>
+              <div>
+                <div class="flex items-center justify-between text-xs text-slate-300 mb-1.5">
+                  <label for="optRate" class="font-medium">Speaking rate</label>
+                  <span id="rateLabel" class="font-mono text-cyan-300">0.96×</span>
+                </div>
+                <input id="optRate" type="range" min="0.75" max="1.30" step="0.01" class="w-full accent-cyan-400">
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/[0.06]">
+              <button id="micTestBtn" type="button"
+                class="px-4 py-2 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 text-white border border-white/10 transition flex items-center gap-2">
+                <span id="micTestDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                Microphone Test
+              </button>
+              <span id="micTestResult" class="text-xs font-mono text-slate-400">Ready to test</span>
+            </div>
+          </div>
+
+          <div class="pt-1">
+            <h3 class="text-sm font-semibold text-white">Display &amp; Motion</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Adjust the iridescent sine-wave ribbon resolution and animation intensity.</p>
+          </div>
+
+          <div class="rounded-2xl bg-white/[0.03] border border-white/[0.07] p-4 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="optQuality" class="block text-xs font-medium text-slate-300 mb-1.5">Display quality</label>
+                <select id="optQuality" class="w-full rounded-xl bg-slate-950/90 border border-white/12 px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-violet-400">
+                  <option value="4k">4K Ultra (2160px backing)</option>
+                  <option value="auto">Auto Hi-DPI</option>
+                  <option value="standard">Standard (1×)</option>
+                </select>
+              </div>
+              <div>
+                <div class="flex items-center justify-between text-xs text-slate-300 mb-1.5">
+                  <label for="optIntensity" class="font-medium">Wave intensity</label>
+                  <span id="intensityLabel" class="font-mono text-violet-300">1.00×</span>
+                </div>
+                <input id="optIntensity" type="range" min="0.5" max="1.6" step="0.05" class="w-full accent-violet-400 mt-2">
+              </div>
+            </div>
+
+            <label class="flex items-center justify-between gap-4 pt-2 border-t border-white/[0.06] cursor-pointer">
+              <div>
+                <div class="text-sm font-medium text-slate-100">Reduced motion</div>
+                <div class="text-xs text-slate-400 mt-0.5">Calm the ribbon motion for accessibility or battery saving.</div>
+              </div>
+              <input id="optReducedMotion" type="checkbox" class="switch-input sr-only">
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </label>
+          </div>
+        </section>
+
+        <!-- TAB 2: Workspace & Builders -->
+        <section id="panel-workspace" role="tabpanel" hidden class="space-y-5">
+          <div>
+            <h3 class="text-sm font-semibold text-white">Workspace &amp; Builders</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Launch any interactive module inside an embedded slide-over modal without leaving your call.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="rounded-2xl bg-gradient-to-br from-indigo-500/10 to-violet-500/5 border border-indigo-400/20 p-4 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200">Builder</span>
+                  <span class="text-[11px] font-mono text-slate-400">Largus III</span>
+                </div>
+                <h4 class="text-sm font-semibold text-white">Website Studio</h4>
+                <p class="text-xs text-slate-300/90 mt-1 leading-relaxed">Multi-page site planner &amp; live HTML builder with hero, services, pricing, and instant download.</p>
+              </div>
+              <button type="button" data-launch="studios" class="w-full py-2 rounded-xl text-xs font-semibold bg-indigo-500 hover:bg-indigo-400 text-white transition">
+                Open Website Studio
+              </button>
+            </div>
+
+            <div class="rounded-2xl bg-gradient-to-br from-fuchsia-500/10 to-cyan-500/5 border border-fuchsia-400/20 p-4 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-200">Builder</span>
+                  <span class="text-[11px] font-mono text-slate-400">Sandbox</span>
+                </div>
+                <h4 class="text-sm font-semibold text-white">App Maker</h4>
+                <p class="text-xs text-slate-300/90 mt-1 leading-relaxed">Prompt-to-app single-file generator with preset templates, live iframe preview, and code export.</p>
+              </div>
+              <button type="button" data-launch="appmaker" class="w-full py-2 rounded-xl text-xs font-semibold bg-fuchsia-500 hover:bg-fuchsia-400 text-white transition">
+                Open App Maker
+              </button>
+            </div>
+
+            <div class="rounded-2xl bg-white/[0.03] border border-white/[0.08] p-4 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">Finance</span>
+                  <span class="text-[11px] font-mono text-slate-400">Largus I</span>
+                </div>
+                <h4 class="text-sm font-semibold text-white">Bbz Rules / Polder</h4>
+                <p class="text-xs text-slate-400 mt-1 leading-relaxed">Two-channel ledger (Channel A Household vs Channel B Business) with BTW reserve &amp; receipt checks.</p>
+              </div>
+              <button type="button" data-launch="polder" class="w-full py-2 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 text-white border border-white/10 transition">
+                Launch Polder
+              </button>
+            </div>
+
+            <div class="rounded-2xl bg-white/[0.03] border border-white/[0.08] p-4 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300">Compliance</span>
+                  <span class="text-[11px] font-mono text-slate-400">Largus IV</span>
+                </div>
+                <h4 class="text-sm font-semibold text-white">Woo / FOI Tracker</h4>
+                <p class="text-xs text-slate-400 mt-1 leading-relaxed">Statutory deadline calculator for Dutch Woo, UK/US FOIA, EU 1049/2001, and Jamaica ATI requests.</p>
+              </div>
+              <button type="button" data-launch="woo" class="w-full py-2 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 text-white border border-white/10 transition">
+                Launch Tracker
+              </button>
+            </div>
+
+            <div class="rounded-2xl bg-white/[0.03] border border-white/[0.08] p-4 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300">Advisory</span>
+                  <span class="text-[11px] font-mono text-slate-400">Largus V</span>
+                </div>
+                <h4 class="text-sm font-semibold text-white">Consulent</h4>
+                <p class="text-xs text-slate-400 mt-1 leading-relaxed">Awb bezwaar, ingebrekestelling, and complaint route selector with Dutch draft letter generator.</p>
+              </div>
+              <button type="button" data-launch="consulent" class="w-full py-2 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 text-white border border-white/10 transition">
+                Launch Consulent
+              </button>
+            </div>
+
+            <div class="rounded-2xl bg-white/[0.03] border border-white/[0.08] p-4 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300">Media</span>
+                  <span class="text-[11px] font-mono text-slate-400">Largus VI</span>
+                </div>
+                <h4 class="text-sm font-semibold text-white">Cinema</h4>
+                <p class="text-xs text-slate-400 mt-1 leading-relaxed">Storyboard planner generating lens, camera move, lighting, and ready-to-paste prompts per shot.</p>
+              </div>
+              <button type="button" data-launch="cinema" class="w-full py-2 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 text-white border border-white/10 transition">
+                Launch Cinema
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: Billing & Account -->
+        <section id="panel-billing" role="tabpanel" hidden class="space-y-5">
+          <div class="rounded-2xl bg-gradient-to-br from-cyan-500/12 via-blue-500/10 to-violet-500/12 border border-cyan-400/25 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="text-xs font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Pro · Active</span>
+                <span class="text-xs text-slate-400 font-mono">Renews Jan 26, 2027</span>
+              </div>
+              <h3 class="text-lg font-semibold text-white">Largus Pro Workspace</h3>
+              <p class="text-xs text-slate-300 mt-0.5">Unlimited local builders, 4K voice interface, and Gemini native voice routing.</p>
+            </div>
+            <div class="text-left sm:text-right shrink-0">
+              <div class="text-2xl font-semibold text-white font-mono">€499<span class="text-xs text-slate-400 font-normal">/mo</span></div>
+              <div class="text-[11px] text-slate-400">Excl. BTW · SEPA / Card</div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-white/[0.03] border border-white/[0.07] p-5 space-y-4">
+            <h4 class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Current Billing Cycle Usage</h4>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-200 font-medium">Voice minutes</span>
+                <span class="font-mono text-cyan-300">1,420 / 5,000 min</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-black/50 overflow-hidden border border-white/10">
+                <div class="h-full bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full" style="width: 28%;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-200 font-medium">AI actions &amp; generations</span>
+                <span class="font-mono text-violet-300">612 / 2,500 calls</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-black/50 overflow-hidden border border-white/10">
+                <div class="h-full bg-gradient-to-r from-violet-400 to-fuchsia-500 rounded-full" style="width: 24%;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-200 font-medium">Active workspaces</span>
+                <span class="font-mono text-emerald-300">6 / 12 workspaces</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-black/50 overflow-hidden border border-white/10">
+                <div class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 rounded-full" style="width: 50%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-white/[0.03] border border-white/[0.07] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-mono text-amber-300 uppercase tracking-wider mb-1">Enterprise Tier</div>
+              <h4 class="text-sm font-semibold text-white">Dedicated EU Residency &amp; White-Label</h4>
+              <p class="text-xs text-slate-400 mt-0.5">Custom SSO, audit logs, SLA, and unlimited team seats for municipal &amp; agency deployments.</p>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <button id="manageBillingBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 text-white border border-white/10 transition">
+                Manage billing
+              </button>
+              <button id="upgradePlanBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition">
+                Upgrade
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: Memory & Privacy -->
+        <section id="panel-privacy" role="tabpanel" hidden class="space-y-5">
+          <div>
+            <h3 class="text-sm font-semibold text-white">9-Month Adaptive Learning Profile</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Transparent, editable memory stored exclusively in your browser.</p>
+          </div>
+
+          <div class="rounded-2xl bg-white/[0.03] border border-white/[0.07] p-4 space-y-4">
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span id="learnDayLabel" class="font-mono text-pink-200">Day 1 of 270</span>
+                <span id="learnCountLabel" class="font-mono text-slate-400">0 facts learned</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-black/50 overflow-hidden border border-white/10">
+                <div id="learnProgressBar" class="h-full bg-gradient-to-r from-cyan-400 via-violet-500 to-pink-400 transition-all duration-500" style="width: 1%;"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 max-h-40 overflow-y-auto nice-scroll pr-1" id="factsList"></div>
+
+            <div class="flex gap-2">
+              <input id="newFactInput" type="text" placeholder="Add a preference, priority, or working style note..."
+                class="flex-1 rounded-xl bg-slate-950/90 border border-white/12 px-3 py-2 text-xs text-slate-100 outline-none focus:border-pink-400">
+              <button id="addFactBtn" type="button"
+                class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 text-slate-100 border border-white/10 transition shrink-0">
+                Add
+              </button>
+            </div>
+
+            <div class="flex justify-end">
+              <button id="resetProfileBtn" type="button"
+                class="px-3 py-1.5 rounded-xl text-[11px] font-medium bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-400/25 transition">
+                Reset profile
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-white/[0.03] border border-white/[0.07] p-4 space-y-4">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-center text-emerald-300 shrink-0 mt-0.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <div>
+                <h4 class="text-sm font-medium text-white">GDPR &amp; Local-First Privacy</h4>
+                <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">All conversations, orders, notes, API keys, and builder drafts remain on this device in <code class="font-mono text-slate-300">localStorage</code>. Nothing is transmitted to third-party ad networks or government authorities.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-xl bg-black/40 border border-white/5 py-2.5">
+                <div id="statTurns" class="font-mono text-base font-semibold text-white">0</div>
+                <div class="text-[11px] text-slate-400">Turns</div>
+              </div>
+              <div class="rounded-xl bg-black/40 border border-white/5 py-2.5">
+                <div id="statOrders" class="font-mono text-base font-semibold text-white">0</div>
+                <div class="text-[11px] text-slate-400">Orders</div>
+              </div>
+              <div class="rounded-xl bg-black/40 border border-white/5 py-2.5">
+                <div id="statNotes" class="font-mono text-base font-semibold text-white">0</div>
+                <div class="text-[11px] text-slate-400">Notes</div>
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button id="exportJsonBtn" type="button"
+                class="flex-1 px-3 py-2.5 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 text-white border border-white/10 transition">
+                Export JSON backup
+              </button>
+              <button id="clearMemoryBtn" type="button"
+                class="flex-1 px-3 py-2.5 rounded-xl text-xs font-medium bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-400/25 transition">
+                Clear all data
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: Help & Manuals -->
+        <section id="panel-help" role="tabpanel" hidden class="space-y-4">
+          <div>
+            <h3 class="text-sm font-semibold text-white">Help &amp; User Manuals</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Searchable guides for every Largus capability. Click <strong>Try it</strong> to launch immediately.</p>
+          </div>
+
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input id="manualSearch" type="search" placeholder="Search manuals (e.g. Gemini, Bbz, Woo, App Maker)..."
+              class="w-full rounded-xl bg-slate-950/90 border border-white/12 pl-10 pr-4 py-2.5 text-sm text-slate-100 outline-none focus:border-cyan-400">
+          </div>
+
+          <div id="manualList" class="space-y-2.5"></div>
+        </section>
+
+      </div>
+    </aside>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- EMBEDDED WORKSPACE SLIDE-OVER MODAL (Working Interactive Mini-Apps)     -->
+  <!-- ====================================================================== -->
+  <div id="workspaceBackdrop" class="fixed inset-0 z-[70] bg-black/70 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-250 flex items-center justify-center p-2 sm:p-5">
+    <div id="workspaceModal" role="dialog" aria-modal="true" aria-labelledby="wsTitle"
+      class="glass-modal w-full max-w-5xl h-[92vh] rounded-3xl flex flex-col overflow-hidden scale-95 transition-transform duration-250 shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-white/10 shrink-0 bg-white/[0.02]">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="wsBadge" class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 shrink-0">Studio</span>
+          <h3 id="wsTitle" class="text-sm sm:text-base font-semibold text-white truncate">Website Studio</h3>
+        </div>
+        <button id="closeWorkspaceBtn" type="button" aria-label="Close workspace"
+          class="px-3 py-1.5 rounded-full text-xs font-medium bg-white/10 hover:bg-white/20 text-slate-100 transition flex items-center gap-1.5 shrink-0">
+          <span>Back to call</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="wsBody" class="nice-scroll flex-1 overflow-y-auto p-4 sm:p-6 select-text"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ---------- DOM References ----------
+      const $ = id => document.getElementById(id);
+      const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+      const waveWrap = $('waveWrap');
+      const waveBtn = $('waveBtn');
+      const waveCanvas = $('waveCanvas');
+      const ctx = waveCanvas.getContext('2d');
+      const mainPrompt = $('mainPrompt');
+      const statusSub = $('statusSub');
+      const gesturePrompt = $('gesturePrompt');
+      const unlockVoiceBtn = $('unlockVoiceBtn');
+      const callDot = $('callDot');
+      const callStatusText = $('callStatusText');
+      const chatForm = $('chatForm');
+      const textInput = $('textInput');
+      const plusBtn = $('plusBtn');
+      const plusIcon = $('plusIcon');
+      const actionTray = $('actionTray');
+      const filePicker = $('filePicker');
+      const pillMicBtn = $('pillMicBtn');
+      const callEndBtn = $('callEndBtn');
+      const callEndIcon = $('callEndIcon');
+      const openSettingsBtn = $('openSettingsBtn');
+      const closeSettingsBtn = $('closeSettingsBtn');
+      const settingsBackdrop = $('settingsBackdrop');
+      const settingsDrawer = $('settingsDrawer');
+      const workspaceBackdrop = $('workspaceBackdrop');
+      const workspaceModal = $('workspaceModal');
+      const closeWorkspaceBtn = $('closeWorkspaceBtn');
+      const wsBadge = $('wsBadge');
+      const wsTitle = $('wsTitle');
+      const wsBody = $('wsBody');
+      const toastEl = $('toast');
+
+      // Settings controls
+      const topKeyBadge = $('topKeyBadge');
+      const topKeyDot = $('topKeyDot');
+      const topKeyText = $('topKeyText');
+      const missingKeyPrompt = $('missingKeyPrompt');
+      const openKeyFromPromptBtn = $('openKeyFromPromptBtn');
+      const apiKeyCard = $('apiKeyCard');
+      const apiKeyStatusBadge = $('apiKeyStatusBadge');
+      const apiKeyStatusDot = $('apiKeyStatusDot');
+      const apiKeyStatusText = $('apiKeyStatusText');
+      const toggleKeyVisBtn = $('toggleKeyVisBtn');
+      const eyeIcon = $('eyeIcon');
+      const saveKeyBtn = $('saveKeyBtn');
+      const clearKeyBtn = $('clearKeyBtn');
+      const optVoiceEngine = $('optVoiceEngine');
+      const optVoicePersona = $('optVoicePersona');
+      const optGeminiKey = $('optGeminiKey');
+      const voiceEngineBadge = $('voiceEngineBadge');
+      const personaMeta = $('personaMeta');
+      const testVoiceBtn = $('testVoiceBtn');
+      const optAutoCall = $('optAutoCall');
+      const optSpeak = $('optSpeak');
+      const optProbing = $('optProbing');
+      const optVoice = $('optVoice');
+      const optPitch = $('optPitch');
+      const pitchLabel = $('pitchLabel');
+      const optRate = $('optRate');
+      const rateLabel = $('rateLabel');
+      const micTestBtn = $('micTestBtn');
+      const micTestDot = $('micTestDot');
+      const micTestResult = $('micTestResult');
+      const optQuality = $('optQuality');
+      const optIntensity = $('optIntensity');
+      const intensityLabel = $('intensityLabel');
+      const optReducedMotion = $('optReducedMotion');
+      const learnDayLabel = $('learnDayLabel');
+      const learnCountLabel = $('learnCountLabel');
+      const learnProgressBar = $('learnProgressBar');
+      const factsList = $('factsList');
+      const newFactInput = $('newFactInput');
+      const addFactBtn = $('addFactBtn');
+      const resetProfileBtn = $('resetProfileBtn');
+      const statTurns = $('statTurns');
+      const statOrders = $('statOrders');
+      const statNotes = $('statNotes');
+      const exportJsonBtn = $('exportJsonBtn');
+      const clearMemoryBtn = $('clearMemoryBtn');
+      const manualSearch = $('manualSearch');
+      const manualList = $('manualList');
+
+      // ---------- Voice Personas (Powered by Gemini) ----------
+      const VOICE_PERSONAS = {
+        Koda: {
+          label: 'Koda · African American Male (Deep Baritone)',
+          geminiVoice: 'Koda',
+          pitch: 0.82,
+          rate: 0.96,
+          meta: 'Koda · Warm, resonant African American male baritone · pitch 0.82 · rate 0.96×',
+          sample: 'Good evening, sir. Koda speaking, powered by Gemini. Deep baritone voice active and at your service.',
+        },
+        Orus: {
+          label: 'Orus · Firm Baritone',
+          geminiVoice: 'Orus',
+          pitch: 0.84,
+          rate: 0.97,
+          meta: 'Orus · Firm, composed baritone · pitch 0.84 · rate 0.97×',
+          sample: 'Good evening, sir. Orus voice persona ready and at your service.',
+        },
+        Charon: {
+          label: 'Charon · Warm Conversational Male',
+          geminiVoice: 'Charon',
+          pitch: 0.90,
+          rate: 0.98,
+          meta: 'Charon · Smooth, reassuring, conversational tone · pitch 0.90 · rate 0.98×',
+          sample: 'Good evening, sir. Warm conversational tone ready whenever you are.',
+        },
+        Fenrir: {
+          label: 'Fenrir · Executive Crisp Baritone',
+          geminiVoice: 'Fenrir',
+          pitch: 0.85,
+          rate: 1.02,
+          meta: 'Fenrir · Crisp, measured executive delivery · pitch 0.85 · rate 1.02×',
+          sample: 'Largus reporting for duty, sir. Ready for your next briefing.',
+        },
+      };
+
+      // ---------- Persistent State ----------
+      const STORAGE_KEY = 'largus_ai_gemini_v7';
+      const GEMINI_KEY_STORAGE = 'largus_gemini_key';
+      const LEARN_DAYS = 270;
+
+      const SUBTLE_PROBES = [
+        'By the way, sir, what is taking most of your attention this week?',
+        'If I may ask, do you prefer brief summaries or a more thorough briefing?',
+        'Should I keep an eye on any recurring deadline for you this month?',
+        'When we weigh options together, shall I lean toward speed, certainty, or frugality?',
+        'Which language feels most effortless for you when we speak?',
+      ];
+
+      const MANUALS = [
+        {
+          id: 'm1',
+          title: '1. Live Call, Gemini Voice & 9-Month Learning',
+          tags: 'call voice gemini baritone koda greeting learning probe 9 month api key',
+          body: 'Opening Largus launches directly into a live call ("Live · Connected"). Paste your Gemini API key in Settings → General & Voice to enable real Gemini 2.5 Flash text responses and Gemini TTS audio playback (with Koda as default and honest deep baritone device fallback if rejected).',
+          tryLabel: 'Test Koda',
+          tryAction: () => { closeSettings(); const g = getTimeGreeting(); setPrompt(g); speak(g, true); },
+        },
+        {
+          id: 'm2',
+          title: '2. Website Studio (Largus III)',
+          tags: 'website studio html builder landing page zip',
+          body: 'Plan and generate a responsive multi-section business website with live preview, custom accent colors, pricing lines, and one-click HTML export directly inside the embedded modal.',
+          tryLabel: 'Open Studio',
+          tryAction: () => { closeSettings(); openWorkspace('studios'); },
+        },
+        {
+          id: 'm3',
+          title: '3. App Maker (Prompt-to-App)',
+          tags: 'app maker builder calculator pomodoro tracker sandbox',
+          body: 'Pick a preset template or describe a utility app to generate and run a complete single-file HTML app inside a sandboxed live preview, then copy or download the code.',
+          tryLabel: 'Open App Maker',
+          tryAction: () => { closeSettings(); openWorkspace('appmaker'); },
+        },
+        {
+          id: 'm4',
+          title: '4. Bbz Rules / Polder Ledger',
+          tags: 'bbz btw polder bookkeeping household business ledger',
+          body: 'Strictly separates Channel A (Household & Benefits) from Channel B (Business). Checks for mixed-channel entries, receipts above €25, BTW reserves, and annual hours pace.',
+          tryLabel: 'Launch Polder',
+          tryAction: () => { closeSettings(); openWorkspace('polder'); },
+        },
+        {
+          id: 'm5',
+          title: '5. Woo / FOI / ATI Deadline Tracker',
+          tags: 'woo foia ati deadline wet open overheid calculator',
+          body: 'Compute statutory earliest deadlines for Dutch Woo (28 days + 14), UK/US FOIA (20 working days), EU 1049/2001 (15 working days), and Jamaica ATI (30 days + 30).',
+          tryLabel: 'Launch Tracker',
+          tryAction: () => { closeSettings(); openWorkspace('woo'); },
+        },
+        {
+          id: 'm6',
+          title: '6. Consulent (Dutch Bureaucracy Routes)',
+          tags: 'consulent awb bezwaar klacht ingebrekestelling dutch',
+          body: 'Select your situation—decision disagreement, late decision, refusal without formal decision, bad treatment, or discrimination—and generate a Dutch draft letter with legal timelines.',
+          tryLabel: 'Launch Consulent',
+          tryAction: () => { closeSettings(); openWorkspace('consulent'); },
+        },
+        {
+          id: 'm7',
+          title: '7. Cinema Storyboard & Prompts',
+          tags: 'cinema video storyboard prompt camera lens lighting',
+          body: 'Build a structured shot list with shot type, camera move, lens, lighting, and consistent character notes—compiled into ready-to-paste video generator prompts.',
+          tryLabel: 'Launch Cinema',
+          tryAction: () => { closeSettings(); openWorkspace('cinema'); },
+        },
+      ];
+
+      const defaultProfile = () => ({
+        startDate: new Date().toISOString(),
+        durationMonths: 9,
+        facts: [],
+        probeCount: 0,
+        lastProbeAt: 0,
+      });
+
+      const defaultState = {
+        settings: {
+          voiceEngine: 'gemini',
+          voicePersona: 'Koda',
+          geminiVoice: 'Koda',
+          autoCall: true,
+          speak: true,
+          probingEnabled: true,
+          voiceURI: '',
+          pitch: 0.82,
+          rate: 0.96,
+          quality: '4k',
+          intensity: 1.0,
+          reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        },
+        learningProfile: defaultProfile(),
+        orders: [],
+        notes: [],
+        history: [],
+        polder: [
+          { ch: 'A', label: 'Bbz payout', amount: 985 },
+          { ch: 'B', label: 'Invoice 2026-014', amount: 1200 },
+        ],
+      };
+
+      let state = loadState();
+      let callActive = true;
+      let micMuted = false;
+      let mode = 'listening';
+      let trayOpen = false;
+      let unlockedAudio = false;
+      let pendingGreetingSpeech = '';
+      let recognition = null;
+      let recognitionGen = 0;
+      let isRecognizing = false;
+      let restartTimer = null;
+      let micStream = null;
+      let audioCtx = null;
+      let analyser = null;
+      let freqData = null;
+      let micLevel = 0;
+      let currentAudio = null;
+      let toastTimer = null;
+
+      function getSavedApiKey() {
+        try {
+          return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+        } catch {
+          return '';
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const p = JSON.parse(raw);
+          const mergedSettings = { ...defaultState.settings, ...(p.settings || {}) };
+          if (!mergedSettings.geminiVoice || !VOICE_PERSONAS[mergedSettings.geminiVoice]) {
+            mergedSettings.geminiVoice = 'Koda';
+            mergedSettings.voicePersona = 'Koda';
+          }
+          return {
+            settings: mergedSettings,
+            learningProfile: {
+              ...defaultProfile(),
+              ...(p.learningProfile || {}),
+              facts: Array.isArray(p.learningProfile?.facts) ? p.learningProfile.facts : [],
+            },
+            orders: Array.isArray(p.orders) ? p.orders : [],
+            notes: Array.isArray(p.notes) ? p.notes : [],
+            history: Array.isArray(p.history) ? p.history.slice(-40) : [],
+            polder: Array.isArray(p.polder) ? p.polder : structuredClone(defaultState.polder),
+          };
+        } catch {
+          return structuredClone(defaultState);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, history: state.history.slice(-40) }));
+        } catch {}
+        updateStats();
+      }
+
+      function showToast(msg, duration = 3400) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-0');
+        toastEl.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('opacity-100');
+          toastEl.classList.add('opacity-0');
+        }, duration);
+      }
+
+      function copyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied to clipboard.');
+        } catch {
+          showToast('Copy blocked by browser.');
+        }
+        ta.remove();
+      }
+
+      function downloadFile(filename, data, mime = 'text/plain;charset=utf-8') {
+        try {
+          const blob = new Blob([data], { type: mime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+          showToast(`Saved ${filename}`);
+        } catch {
+          showToast('Download failed.');
+        }
+      }
+
+      function setPrompt(text) { mainPrompt.textContent = text; }
+
+      function showGesturePrompt(show) {
+        gesturePrompt.classList.toggle('hidden-prompt', !show);
+      }
+
+      function updateCallUI() {
+        chatForm.classList.toggle('on-call', callActive);
+        if (callActive) {
+          callDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse';
+          callStatusText.textContent = micMuted ? 'Live · Muted' : 'Live · Connected';
+          callEndBtn.setAttribute('aria-label', 'End call');
+          callEndIcon.innerHTML = '<path d="M18 6L6 18M6 6l12 12"/>';
+          pillMicBtn.classList.toggle('text-cyan-300', !micMuted);
+          pillMicBtn.classList.toggle('bg-cyan-500/15', !micMuted);
+          pillMicBtn.classList.toggle('text-slate-400', micMuted);
+          pillMicBtn.classList.toggle('bg-white/5', micMuted);
+        } else {
+          callDot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
+          callStatusText.textContent = 'Call ended';
+          callEndBtn.setAttribute('aria-label', 'Start live call');
+          callEndIcon.innerHTML = '<path d="M5 12h14M12 5l7 7-7 7"/>';
+          pillMicBtn.classList.remove('text-cyan-300', 'bg-cyan-500/15');
+          pillMicBtn.classList.add('text-slate-400');
+        }
+      }
+
+      function setMode(next) {
+        mode = next;
+        const labels = {
+          idle: callActive ? (micMuted ? 'Live · Muted' : 'Listening...') : 'Call ended · Tap arrow to reconnect',
+          listening: 'Listening...',
+          thinking: 'One moment, sir...',
+          speaking: 'Speaking...',
+        };
+        statusSub.textContent = labels[next] || 'Listening...';
+        updateCallUI();
+      }
+
+      function getTimeGreeting() {
+        const h = new Date().getHours();
+        const sal = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+        return `${sal}, sir. Largus speaking. How may I assist you?`;
+      }
+
+      function updateApiKeyUI() {
+        const key = getSavedApiKey();
+        const hasKey = key.length > 0;
+
+        if (topKeyBadge && topKeyDot && topKeyText) {
+          if (hasKey) {
+            topKeyBadge.className = 'glass-btn px-3 py-1.5 rounded-full text-[11px] font-mono text-emerald-200 border border-emerald-400/30 hover:bg-emerald-500/15 flex items-center gap-1.5 transition';
+            topKeyDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+            topKeyText.textContent = 'Live Connected';
+          } else {
+            topKeyBadge.className = 'glass-btn px-3 py-1.5 rounded-full text-[11px] font-mono text-amber-200 border border-amber-400/30 hover:bg-amber-500/15 flex items-center gap-1.5 transition';
+            topKeyDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]';
+            topKeyText.textContent = 'Missing Key';
+          }
+        }
+
+        if (hasKey && missingKeyPrompt) missingKeyPrompt.hidden = true;
+
+        if (apiKeyCard) {
+          apiKeyCard.classList.toggle('border-emerald-400/30', hasKey);
+          apiKeyCard.classList.toggle('border-amber-400/30', !hasKey);
+          apiKeyCard.classList.toggle('from-emerald-500/10', hasKey);
+          apiKeyCard.classList.toggle('from-amber-500/10', !hasKey);
+        }
+
+        if (apiKeyStatusBadge && apiKeyStatusDot && apiKeyStatusText) {
+          if (hasKey) {
+            apiKeyStatusBadge.className = 'inline-flex items-center gap-1.5 text-[10px] font-mono px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-200 border border-emerald-400/30';
+            apiKeyStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+            apiKeyStatusText.textContent = 'Live Connected (Local Key)';
+          } else {
+            apiKeyStatusBadge.className = 'inline-flex items-center gap-1.5 text-[10px] font-mono px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/30';
+            apiKeyStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+            apiKeyStatusText.textContent = 'Missing Key — Required for Live Gemini';
+          }
+        }
+
+        const activeVoice = state.settings.geminiVoice || state.settings.voicePersona || 'Koda';
+        if (voiceEngineBadge) {
+          const isGeminiLive = state.settings.voiceEngine === 'gemini' && hasKey;
+          voiceEngineBadge.textContent = (isGeminiLive ? 'GEMINI · ' : 'FALLBACK · ') + activeVoice.toUpperCase();
+          voiceEngineBadge.className = isGeminiLive
+            ? 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-200 border border-emerald-400/25'
+            : 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/25';
+        }
+      }
+
+      function openSettingsToApiKey() {
+        openSettings('general');
+        setTimeout(() => {
+          optGeminiKey.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          optGeminiKey.focus();
+        }, 180);
+      }
+
+      // ---------- 9-Month Learning Engine ----------
+      function getLearningProgress() {
+        const start = new Date(state.learningProfile.startDate).getTime() || Date.now();
+        const daysElapsed = Math.max(1, Math.min(LEARN_DAYS, Math.floor((Date.now() - start) / 86400000) + 1));
+        return { daysElapsed, pct: Math.min(100, Math.max(1, Math.round((daysElapsed / LEARN_DAYS) * 100))) };
+      }
+
+      function addLearnedFact(text) {
+        const clean = String(text || '').trim().slice(0, 220);
+        if (!clean) return;
+        if (state.learningProfile.facts.some(f => (f.text || f).toLowerCase() === clean.toLowerCase())) return;
+        state.learningProfile.facts.unshift({ text: clean, at: new Date().toISOString() });
+        state.learningProfile.facts = state.learningProfile.facts.slice(0, 50);
+        saveState();
+        renderLearningProfile();
+      }
+
+      function maybeSubtleProbe() {
+        const { daysElapsed } = getLearningProgress();
+        if (!state.settings.probingEnabled || daysElapsed > LEARN_DAYS) return '';
+        const elapsedSinceLast = Date.now() - (state.learningProfile.lastProbeAt || 0);
+        if (state.learningProfile.probeCount > 0 && elapsedSinceLast < 120000) return '';
+        const q = SUBTLE_PROBES[state.learningProfile.probeCount % SUBTLE_PROBES.length];
+        state.learningProfile.probeCount += 1;
+        state.learningProfile.lastProbeAt = Date.now();
+        saveState();
+        return ` ${q}`;
+      }
+
+      function renderLearningProfile() {
+        const { daysElapsed, pct } = getLearningProgress();
+        const facts = state.learningProfile.facts;
+        learnDayLabel.textContent = `Day ${daysElapsed} of ${LEARN_DAYS}`;
+        learnCountLabel.textContent = `${facts.length} fact${facts.length === 1 ? '' : 's'} learned`;
+        learnProgressBar.style.width = `${pct}%`;
+
+        if (!facts.length) {
+          factsList.innerHTML = '<p class="text-[11px] text-slate-500 italic">No preferences recorded yet. Largus will note them politely as you speak.</p>';
+          return;
+        }
+        factsList.innerHTML = facts.map((f, i) => `
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] border border-white/10 px-3 py-1 text-xs text-slate-200">
+            <span>${esc(f.text || f)}</span>
+            <button type="button" data-del-fact="${i}" aria-label="Delete fact" class="text-slate-400 hover:text-rose-300 leading-none">×</button>
+          </span>
+        `).join('');
+      }
+
+      function updateStats() {
+        statTurns.textContent = String(state.history.length);
+        statOrders.textContent = String(state.orders.length);
+        statNotes.textContent = String(state.notes.length);
+      }
+
+      // ---------- 4K Hi-DPI Multi-Strand Iridescent Ribbon Renderer ----------
+      function resizeCanvas() {
+        const rect = waveWrap.getBoundingClientRect();
+        const cssW = Math.max(320, rect.width || window.innerWidth);
+        const cssH = Math.max(220, rect.height || 300);
+
+        let targetW, targetH;
+        if (state.settings.quality === '4k') {
+          targetW = Math.min(2160, Math.max(cssW * 2, 1920));
+          targetH = Math.round(targetW * (cssH / cssW));
+        } else if (state.settings.quality === 'standard') {
+          targetW = Math.round(cssW);
+          targetH = Math.round(cssH);
+        } else {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          targetW = Math.min(2160, Math.round(cssW * dpr));
+          targetH = Math.round(cssH * dpr);
+        }
+
+        if (waveCanvas.width !== targetW || waveCanvas.height !== targetH) {
+          waveCanvas.width = targetW;
+          waveCanvas.height = targetH;
+        }
+      }
+
+      if (window.ResizeObserver) new ResizeObserver(resizeCanvas).observe(waveWrap);
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      const BANDS = [
+        { strands: 32, freq: 2.25, speed: 1.02, phase: 0.0, amp: 0.62, spread: 0.28, stops: [[0.0, '#22d3ee'], [0.24, '#3b82f6'], [0.50, '#a855f7'], [0.76, '#ec4899'], [1.0, '#facc15']] },
+        { strands: 36, freq: 3.10, speed: -0.88, phase: 1.15, amp: 0.78, spread: 0.34, stops: [[0.0, '#ec4899'], [0.22, '#facc15'], [0.48, '#22d3ee'], [0.75, '#3b82f6'], [1.0, '#a855f7']] },
+        { strands: 34, freq: 2.68, speed: 1.28, phase: 2.35, amp: 0.90, spread: 0.38, stops: [[0.0, '#3b82f6'], [0.28, '#a855f7'], [0.54, '#ec4899'], [0.80, '#facc15'], [1.0, '#22d3ee']] },
+        { strands: 30, freq: 3.55, speed: -1.16, phase: 3.60, amp: 0.66, spread: 0.24, stops: [[0.0, '#facc15'], [0.25, '#ec4899'], [0.50, '#a855f7'], [0.75, '#3b82f6'], [1.0, '#22d3ee']] },
+        { strands: 28, freq: 1.92, speed: 0.74, phase: 4.85, amp: 0.50, spread: 0.22, stops: [[0.0, '#22d3ee'], [0.32, '#3b82f6'], [0.66, '#a855f7'], [1.0, '#ec4899']] },
+        { strands: 28, freq: 4.10, speed: 0.96, phase: 5.70, amp: 0.42, spread: 0.18, stops: [[0.0, '#3b82f6'], [0.35, '#22d3ee'], [0.65, '#facc15'], [1.0, '#ec4899']] },
+      ];
+
+      let seed = 1337;
+      const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const PARTICLES = Array.from({ length: 220 }, () => ({
+        u: 0.08 + rand() * 0.84,
+        band: Math.floor(rand() * BANDS.length),
+        jitter: (rand() - 0.5) * 0.12,
+        size: 0.6 + rand() * 1.4,
+        speed: 0.4 + rand() * 1.2,
+        phase: rand() * Math.PI * 2,
+        color: ['#22d3ee', '#3b82f6', '#a855f7', '#ec4899', '#facc15'][Math.floor(rand() * 5)],
+      }));
+
+      let startTime = performance.now();
+      let currentEnergy = 0.62;
+      let currentSpeed = 0.78;
+
+      function sampleMicLevel() {
+        if (!analyser || !freqData || mode !== 'listening' || micMuted) {
+          micLevel *= 0.88;
+          return micLevel;
+        }
+        analyser.getByteFrequencyData(freqData);
+        let sum = 0;
+        for (let i = 0; i < freqData.length; i++) sum += freqData[i];
+        micLevel += (Math.min(1, (sum / (freqData.length * 255)) * 3.0) - micLevel) * 0.3;
+        return micLevel;
+      }
+
+      function renderWave(now) {
+        if (!waveCanvas.width || !waveCanvas.height) resizeCanvas();
+
+        const elapsed = (now - startTime) / 1000;
+        const W = waveCanvas.width;
+        const H = waveCanvas.height;
+        const midY = H * 0.5;
+        const liveMic = sampleMicLevel();
+
+        let targetEnergy = callActive ? 0.62 : 0.22;
+        let targetSpeed = callActive ? 0.64 : 0.20;
+        if (mode === 'listening' && callActive && !micMuted) {
+          const gentle = 0.18 * (0.5 + 0.5 * Math.sin(elapsed * 3.6));
+          targetEnergy = 0.72 + Math.max(liveMic, gentle) * 0.42;
+          targetSpeed = 0.96 + liveMic * 0.85;
+        } else if (mode === 'thinking') {
+          targetEnergy = 0.68 + 0.12 * Math.sin(elapsed * 4.8);
+          targetSpeed = 1.95;
+        } else if (mode === 'speaking') {
+          const vocal = 0.5 + 0.5 * Math.sin(elapsed * 7.2) * Math.cos(elapsed * 2.8);
+          targetEnergy = 0.70 + vocal * 0.46;
+          targetSpeed = 1.38;
+        }
+
+        const motion = state.settings.reducedMotion ? 0.18 : 1;
+        const intensity = state.settings.intensity || 1.0;
+        currentEnergy += (targetEnergy - currentEnergy) * 0.08;
+        currentSpeed += (targetSpeed - currentSpeed) * 0.07;
+
+        const t = elapsed * currentSpeed * motion;
+        const maxAmp = H * 0.43 * currentEnergy * intensity;
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.globalCompositeOperation = 'lighter';
+
+        const samples = Math.min(280, Math.max(150, Math.round(W / 9)));
+        const baseWidth = Math.max(0.6, Math.min(1.4, W / 1450));
+
+        for (let bIdx = 0; bIdx < BANDS.length; bIdx++) {
+          const b = BANDS[bIdx];
+          const grad = ctx.createLinearGradient(0, 0, W, 0);
+          for (const [stop, col] of b.stops) grad.addColorStop(stop, col);
+
+          // Additive bloom pass
+          ctx.save();
+          ctx.strokeStyle = grad;
+          ctx.globalAlpha = 0.14 + currentEnergy * 0.07;
+          ctx.lineWidth = Math.max(8, H * 0.048);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          for (let i = 0; i <= samples; i++) {
+            const u = i / samples;
+            const env = Math.pow(Math.sin(Math.PI * u), 1.6);
+            const y = midY + Math.sin(u * Math.PI * 2 * b.freq + t * b.speed + b.phase) * maxAmp * b.amp * env;
+            if (i === 0) ctx.moveTo(u * W, y);
+            else ctx.lineTo(u * W, y);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // Fine phase-offset filaments
+          for (let s = 0; s < b.strands; s++) {
+            const strandOffset = ((s / (b.strands - 1)) - 0.5) * 2;
+            const phaseShift = strandOffset * b.spread * 2.35;
+            const ampScale = 1 - Math.abs(strandOffset) * 0.46;
+            const alpha = (1 - Math.abs(strandOffset) * 0.72) * (0.28 + currentEnergy * 0.22);
+
+            ctx.save();
+            ctx.strokeStyle = grad;
+            ctx.globalAlpha = Math.max(0.04, Math.min(0.82, alpha));
+            ctx.lineWidth = s === Math.floor(b.strands / 2) ? baseWidth * 1.4 : baseWidth;
+            ctx.beginPath();
+            for (let i = 0; i <= samples; i++) {
+              const u = i / samples;
+              const env = Math.pow(Math.sin(Math.PI * u), 1.6);
+              const w1 = Math.sin(u * Math.PI * 2 * b.freq + t * b.speed + b.phase + phaseShift);
+              const w2 = Math.cos(u * Math.PI * 2 * (b.freq * 0.5) - t * b.speed * 0.42 + b.phase) * 0.14;
+              const y = midY + (w1 + w2) * maxAmp * b.amp * ampScale * env;
+              if (i === 0) ctx.moveTo(u * W, y);
+              else ctx.lineTo(u * W, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // Crest shimmer micro-particles
+        const pScale = Math.max(1, W / 1350);
+        for (const p of PARTICLES) {
+          const b = BANDS[p.band];
+          const env = Math.pow(Math.sin(Math.PI * p.u), 1.6);
+          const sVal = Math.sin(p.u * Math.PI * 2 * b.freq + t * b.speed + b.phase);
+          const crestBias = Math.pow(Math.abs(sVal), 1.3);
+          const sparkle = (0.35 + 0.65 * Math.sin(elapsed * p.speed * 2.8 + p.phase)) * crestBias;
+          if (sparkle < 0.24) continue;
+
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = Math.min(0.88, sparkle * (0.42 + currentEnergy * 0.34));
+          ctx.beginPath();
+          ctx.arc(p.u * W, midY + sVal * maxAmp * b.amp * env + p.jitter * H * env, p.size * pScale, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Horizontal core axis
+        const coreGrad = ctx.createLinearGradient(0, 0, W, 0);
+        coreGrad.addColorStop(0, 'rgba(34, 211, 238, 0)');
+        coreGrad.addColorStop(0.2, 'rgba(34, 211, 238, 0.28)');
+        coreGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.48)');
+        coreGrad.addColorStop(0.8, 'rgba(236, 72, 153, 0.28)');
+        coreGrad.addColorStop(1, 'rgba(59, 130, 246, 0)');
+        ctx.strokeStyle = coreGrad;
+        ctx.globalAlpha = 0.44;
+        ctx.lineWidth = Math.max(0.8, H * 0.0022);
+        ctx.beginPath();
+        ctx.moveTo(0, midY);
+        ctx.lineTo(W, midY);
+        ctx.stroke();
+
+        ctx.globalCompositeOperation = 'source-over';
+        requestAnimationFrame(renderWave);
+      }
+      requestAnimationFrame(renderWave);
+
+      // ---------- Voice Engine: Powered by Gemini TTS + Honest Baritone Fallback ----------
+      function pcmToWavBlob(pcm16, sampleRate = 24000) {
+        const buffer = new ArrayBuffer(44 + pcm16.length * 2);
+        const view = new DataView(buffer);
+        const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + pcm16.length * 2, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, pcm16.length * 2, true);
+        for (let i = 0; i < pcm16.length; i++) view.setInt16(44 + i * 2, pcm16[i], true);
+        return new Blob([buffer], { type: 'audio/wav' });
+      }
+
+      function base64ToArrayBuffer(b64) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes.buffer;
+      }
+
+      function pickBestMaleBaritoneVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices.length) return null;
+        if (state.settings.voiceURI) {
+          const explicit = voices.find(v => v.voiceURI === state.settings.voiceURI);
+          if (explicit) return explicit;
+        }
+        const maleHints = [
+          /google us english male/i,
+          /microsoft (?:david|mark|george|christopher|eric|guy)/i,
+          /\b(?:alex|daniel|fred|aaron|arthur|oliver|malcolm|marcus|darius|tyrone|samuel)\b/i,
+          /\bmale\b/i,
+        ];
+        const enVoices = voices.filter(v => /^en/i.test(v.lang));
+        for (const rx of maleHints) {
+          const match = enVoices.find(v => rx.test(v.name));
+          if (match) return match;
+        }
+        return enVoices.find(v => /en-US/i.test(v.lang)) || enVoices[0] || voices[0];
+      }
+
+      function populateVoices() {
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices.length) return;
+        const cur = state.settings.voiceURI || '';
+        optVoice.innerHTML = '<option value="">Auto-Select Deepest English Male</option>' +
+          voices.slice(0, 48).map(v => `<option value="${esc(v.voiceURI)}"${v.voiceURI === cur ? ' selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+      }
+      if ('speechSynthesis' in window) {
+        populateVoices();
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+
+      function stopSpeech() {
+        if (currentAudio) {
+          try { currentAudio.pause(); currentAudio.src = ''; } catch {}
+          currentAudio = null;
+        }
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        if (mode === 'speaking') setMode(callActive && !micMuted ? 'listening' : 'idle');
+      }
+
+      function speakWithDeviceFallback(text, fromUserGesture = false) {
+        if (!('speechSynthesis' in window) || !text) {
+          setMode(callActive && !micMuted ? 'listening' : 'idle');
+          return;
+        }
+        stopSpeech();
+        const u = new SpeechSynthesisUtterance(text.slice(0, 1200));
+        u.pitch = Number(state.settings.pitch ?? 0.82);
+        u.rate = Number(state.settings.rate ?? 0.96);
+        const best = pickBestMaleBaritoneVoice();
+        if (best) u.voice = best;
+
+        let started = false;
+        u.onstart = () => {
+          started = true;
+          pendingGreetingSpeech = '';
+          showGesturePrompt(false);
+          setMode('speaking');
+        };
+        u.onend = () => {
+          if (mode === 'speaking') setMode(callActive && !micMuted ? 'listening' : 'idle');
+        };
+        u.onerror = (e) => {
+          if (e.error === 'not-allowed' && !fromUserGesture) {
+            pendingGreetingSpeech = text;
+            showGesturePrompt(true);
+            setMode('listening');
+          } else if (mode === 'speaking') {
+            setMode(callActive && !micMuted ? 'listening' : 'idle');
+          }
+        };
+
+        try {
+          window.speechSynthesis.speak(u);
+          if (!fromUserGesture) {
+            setTimeout(() => {
+              if (!started && !unlockedAudio && callActive) {
+                pendingGreetingSpeech = text;
+                showGesturePrompt(true);
+              }
+            }, 600);
+          }
+        } catch {
+          if (!fromUserGesture) {
+            pendingGreetingSpeech = text;
+            showGesturePrompt(true);
+          }
+        }
+      }
+
+      async function speakWithGemini(text, fromUserGesture = false) {
+        const apiKey = getSavedApiKey();
+        if (!apiKey) {
+          speakWithDeviceFallback(text, fromUserGesture);
+          return;
+        }
+        stopSpeech();
+        const activeVoice = state.settings.geminiVoice || state.settings.voicePersona || 'Koda';
+        const persona = VOICE_PERSONAS[activeVoice] || VOICE_PERSONAS.Koda;
+        setMode('speaking');
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const requestedVoice = persona.geminiVoice || 'Koda';
+          const buildPayload = (voiceName) => ({
+            contents: [{
+              parts: [{ text: text.slice(0, 1200) }]
+            }],
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName }
+                }
+              }
+            },
+            model: 'gemini-2.5-flash-preview-tts'
+          });
+          let res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(buildPayload(requestedVoice === 'Koda' ? 'Orus' : requestedVoice)),
+          });
+          if (!res.ok) {
+            let detail = `HTTP ${res.status}`;
+            try {
+              const errJson = await res.json();
+              if (errJson?.error?.message) detail = `HTTP ${res.status}: ${errJson.error.message}`;
+            } catch {}
+            throw new Error(detail);
+          }
+          const data = await res.json();
+          const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
+          const audioData = part?.inlineData?.data;
+          const mimeType = part?.inlineData?.mimeType || '';
+          if (!audioData || !mimeType.startsWith('audio/')) {
+            throw new Error('Gemini TTS returned no audio payload.');
+          }
+
+          let audioUrl;
+          if (/wav/i.test(mimeType) || /mp3|mpeg|ogg/i.test(mimeType)) {
+            const blob = new Blob([base64ToArrayBuffer(audioData)], { type: mimeType });
+            audioUrl = URL.createObjectURL(blob);
+          } else {
+            const rateMatch = mimeType.match(/rate=(\d+)/);
+            const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+            const pcm16 = new Int16Array(base64ToArrayBuffer(audioData));
+            const wavBlob = pcmToWavBlob(pcm16, sampleRate);
+            audioUrl = URL.createObjectURL(wavBlob);
+          }
+
+          currentAudio = new Audio(audioUrl);
+          currentAudio.playbackRate = Number(state.settings.rate ?? persona.rate ?? 0.96);
+          currentAudio.onended = () => {
+            URL.revokeObjectURL(audioUrl);
+            currentAudio = null;
+            if (mode === 'speaking') setMode(callActive && !micMuted ? 'listening' : 'idle');
+          };
+          currentAudio.onerror = () => {
+            URL.revokeObjectURL(audioUrl);
+            currentAudio = null;
+            showToast('Audio playback failed — using device baritone fallback.', 4000);
+            speakWithDeviceFallback(text, fromUserGesture);
+          };
+          await currentAudio.play();
+          pendingGreetingSpeech = '';
+          showGesturePrompt(false);
+        } catch (err) {
+          if (err?.name === 'NotAllowedError' && !fromUserGesture) {
+            pendingGreetingSpeech = text;
+            showGesturePrompt(true);
+            setMode('listening');
+          } else {
+            showToast(`Gemini TTS error (${err?.message || 'unknown'}) — using baritone fallback.`, 4800);
+            speakWithDeviceFallback(text, fromUserGesture);
+          }
+        }
+      }
+
+      function speak(text, fromUserGesture = false) {
+        if (!state.settings.speak || !text) {
+          setMode(callActive && !micMuted ? 'listening' : 'idle');
+          return;
+        }
+        if (state.settings.voiceEngine === 'gemini' && getSavedApiKey()) {
+          speakWithGemini(text, fromUserGesture);
+        } else {
+          speakWithDeviceFallback(text, fromUserGesture);
+        }
+      }
+
+      // ---------- Continuous SpeechRecognition + Web Audio Analyzer ----------
+      async function startMicAnalyser() {
+        try {
+          if (!navigator.mediaDevices?.getUserMedia || micStream) return;
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') await audioCtx.resume().catch(() => {});
+          const src = audioCtx.createMediaStreamSource(micStream);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 64;
+          freqData = new Uint8Array(analyser.frequencyBinCount);
+          src.connect(analyser);
+        } catch {
+          if (!unlockedAudio && callActive) showGesturePrompt(true);
+        }
+      }
+
+      function stopMicAnalyser() {
+        if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+        if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+        analyser = null; freqData = null; micLevel = 0;
+      }
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      function startContinuousListening() {
+        if (!callActive || micMuted) return;
+        if (!SpeechRecognition) {
+          setMode('listening');
+          return;
+        }
+        if (isRecognizing) return;
+        const gen = ++recognitionGen;
+        try {
+          const rec = new SpeechRecognition();
+          recognition = rec;
+          rec.lang = 'en-US';
+          rec.interimResults = true;
+          rec.continuous = true;
+          rec.onstart = () => {
+            if (gen !== recognitionGen) return;
+            isRecognizing = true;
+            if (mode !== 'speaking' && mode !== 'thinking') setMode('listening');
+            startMicAnalyser();
+          };
+          rec.onresult = (e) => {
+            if (gen !== recognitionGen) return;
+            for (let i = e.resultIndex; i < e.results.length; i++) {
+              const res = e.results[i];
+              const chunk = res[0].transcript.trim();
+              if (!chunk || mode === 'speaking') continue;
+              if (res.isFinal) handleQuery(chunk);
+            }
+          };
+          rec.onerror = (e) => {
+            if (gen !== recognitionGen) return;
+            if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+              showGesturePrompt(true);
+            }
+          };
+          rec.onend = () => {
+            if (gen !== recognitionGen) return;
+            isRecognizing = false;
+            recognition = null;
+            stopMicAnalyser();
+            if (callActive && !micMuted) {
+              clearTimeout(restartTimer);
+              restartTimer = setTimeout(startContinuousListening, 350);
+            }
+          };
+          rec.start();
+        } catch {
+          isRecognizing = false;
+          recognition = null;
+          if (!unlockedAudio) showGesturePrompt(true);
+        }
+      }
+
+      function stopListening() {
+        recognitionGen++;
+        clearTimeout(restartTimer);
+        restartTimer = null;
+        if (recognition) {
+          const old = recognition;
+          recognition = null;
+          try { old.onend = null; old.onerror = null; old.onresult = null; old.stop(); } catch {}
+        }
+        isRecognizing = false;
+        stopMicAnalyser();
+      }
+
+      function unlockAndStartVoice(e) {
+        if (e && e.target.closest && (e.target.closest('#openSettingsBtn') || e.target.closest('#settingsDrawer') || e.target.closest('#callEndBtn'))) return;
+        if (unlockedAudio) return;
+        unlockedAudio = true;
+        showGesturePrompt(false);
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        if (callActive && !micMuted) {
+          const line = pendingGreetingSpeech || getTimeGreeting();
+          pendingGreetingSpeech = '';
+          speak(line, true);
+          startContinuousListening();
+          startMicAnalyser();
+        }
+      }
+
+      document.addEventListener('pointerdown', unlockAndStartVoice, { once: true });
+      unlockVoiceBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        unlockedAudio = false;
+        unlockAndStartVoice(e);
+      });
+
+      // ---------- Live Gemini Text Generation ----------
+      function checkLocalWorkspaceCommand(lower) {
+        if (/\b(?:open|launch|start|build|make)\b.*\b(?:website|studio|studios)\b/i.test(lower)) {
+          openWorkspace('studios');
+          return 'Opening Website Studio, sir.';
+        }
+        if (/\b(?:open|launch|start|build|make)\b.*\b(?:app maker|app builder|an app)\b/i.test(lower)) {
+          openWorkspace('appmaker');
+          return 'Opening App Maker, sir.';
+        }
+        if (/\b(?:open|launch|start)\b.*\b(?:polder|bbz|ledger)\b/i.test(lower)) {
+          openWorkspace('polder');
+          return 'Opening Polder ledger, sir.';
+        }
+        if (/\b(?:open|launch|start)\b.*\b(?:woo|foia|ati)\b/i.test(lower)) {
+          openWorkspace('woo');
+          return 'Opening Woo & FOI Tracker, sir.';
+        }
+        if (/\b(?:open|launch|start)\b.*\b(?:consulent|bezwaar|klacht)\b/i.test(lower)) {
+          openWorkspace('consulent');
+          return 'Opening Consulent, sir.';
+        }
+        if (/\b(?:open|launch|start)\b.*\b(?:cinema|storyboard)\b/i.test(lower)) {
+          openWorkspace('cinema');
+          return 'Opening Cinema Storyboard, sir.';
+        }
+        return null;
+      }
+
+      async function handleQuery(raw) {
+        const q = raw.trim();
+        if (!q) return;
+        stopSpeech();
+        if (!callActive) { callActive = true; updateCallUI(); }
+
+        const lower = q.toLowerCase();
+        const localCmd = checkLocalWorkspaceCommand(lower);
+        if (localCmd) {
+          setPrompt(localCmd);
+          speak(localCmd, true);
+          return;
+        }
+
+        const apiKey = getSavedApiKey();
+        if (!apiKey) {
+          missingKeyPrompt.hidden = false;
+          const errMsg = 'Add your Gemini API key in Settings to enable live responses';
+          setPrompt(errMsg);
+          showToast(errMsg, 4200);
+          setMode('idle');
+          return;
+        }
+
+        missingKeyPrompt.hidden = true;
+        state.history.push({ role: 'user', text: q, at: Date.now() });
+        saveState();
+        setMode('thinking');
+
+        const { daysElapsed } = getLearningProgress();
+        const learnedText = state.learningProfile.facts.length
+          ? `Known user preferences & facts:\n- ${state.learningProfile.facts.map(f => f.text || f).join('\n- ')}`
+          : 'No learned preferences stored yet.';
+        const probeHint = state.settings.probingEnabled && daysElapsed <= LEARN_DAYS
+          ? 'Occasionally weave one subtle, polite question to learn the user better over a 9-month onboarding period.'
+          : '';
+
+        const systemInstruction = `You are Largus, a composed, warm, loyal majordomo and executive concierge. Respond concisely in plain spoken sentences (no markdown) suitable for voice output. You are on day ${daysElapsed} of 270. ${learnedText} ${probeHint}`.trim();
+
+        const contents = state.history.slice(-12).map(m => ({
+          role: m.role === 'model' ? 'model' : 'user',
+          parts: [{ text: m.text }]
+        }));
+
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              contents,
+            }),
+          });
+
+          if (!res.ok) {
+            let detail = `HTTP ${res.status} ${res.statusText}`;
+            try {
+              const errJson = await res.json();
+              if (errJson?.error?.message) detail = `Gemini Error (${res.status}): ${errJson.error.message}`;
+            } catch {}
+            setPrompt(detail);
+            showToast(detail, 5000);
+            setMode('idle');
+            return;
+          }
+
+          const data = await res.json();
+          const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
+          if (!reply) {
+            const emptyMsg = 'Gemini returned an empty response. Please try again.';
+            setPrompt(emptyMsg);
+            showToast(emptyMsg, 4200);
+            setMode('idle');
+            return;
+          }
+
+          state.history.push({ role: 'model', text: reply, at: Date.now() });
+          saveState();
+          setPrompt(reply);
+          speak(reply, true);
+        } catch (err) {
+          const netMsg = `Network Error: ${err?.message || 'Could not reach Gemini API.'}`;
+          setPrompt(netMsg);
+          showToast(netMsg, 5000);
+          setMode('idle');
+        }
+      }
+
+      // ---------- Quick-Action Tray (+) ----------
+      function setTray(open) {
+        trayOpen = open;
+        actionTray.classList.toggle('tray-hidden', !open);
+        plusBtn.setAttribute('aria-expanded', String(open));
+        plusIcon.style.transform = open ? 'rotate(45deg)' : 'rotate(0deg)';
+      }
+
+      plusBtn.addEventListener('click', () => setTray(!trayOpen));
+
+      actionTray.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const a = btn.dataset.action;
+        setTray(false);
+        if (a === 'studios' || a === 'appmaker') openWorkspace(a);
+        else if (a === 'files' || a === 'photos') { filePicker.accept = a === 'photos' ? 'image/*' : '.txt,.md,.csv,.json,.pdf,image/*'; filePicker.click(); }
+        else if (a === 'camera') { filePicker.accept = 'image/*'; filePicker.setAttribute('capture', 'environment'); filePicker.click(); }
+        else if (a === 'screen') showToast('Screen share ready (requires browser media picker).');
+        else if (a === 'drive') showToast('Google Drive connected in Enterprise mode.');
+      });
+
+      filePicker.addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        filePicker.value = '';
+        filePicker.removeAttribute('capture');
+        if (!f) return;
+        state.notes.unshift({ text: `Attached: ${f.name} (${Math.round(f.size / 1024)} KB)`, at: Date.now() });
+        saveState();
+        const msg = `I have received ${f.name}, sir. It is noted in your session.`;
+        setPrompt(msg);
+        speak(msg, true);
+      });
+
+      // ---------- Call & Mic Controls ----------
+      pillMicBtn.addEventListener('click', () => {
+        if (!callActive) {
+          callActive = true;
+          micMuted = false;
+          unlockedAudio = true;
+          showGesturePrompt(false);
+          startContinuousListening();
+          setMode('listening');
+          return;
+        }
+        micMuted = !micMuted;
+        if (micMuted) {
+          stopListening();
+          setMode('idle');
+          showToast('Microphone muted.');
+        } else {
+          unlockedAudio = true;
+          showGesturePrompt(false);
+          startContinuousListening();
+          setMode('listening');
+          showToast('Microphone active.');
+        }
+      });
+
+      waveBtn.addEventListener('click', () => {
+        if (mode === 'speaking') { stopSpeech(); return; }
+        pillMicBtn.click();
+      });
+
+      callEndBtn.addEventListener('click', () => {
+        if (callActive) {
+          callActive = false;
+          micMuted = false;
+          pendingGreetingSpeech = '';
+          showGesturePrompt(false);
+          stopSpeech();
+          stopListening();
+          setTray(false);
+          setPrompt('Call ended. Tap the arrow to reconnect.');
+          setMode('idle');
+        } else {
+          callActive = true;
+          micMuted = false;
+          unlockedAudio = true;
+          showGesturePrompt(false);
+          const g = getTimeGreeting();
+          setPrompt(g);
+          setMode('listening');
+          speak(g, true);
+          startContinuousListening();
+        }
+      });
+
+      chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = textInput.value.trim();
+        if (!val) return;
+        textInput.value = '';
+        unlockedAudio = true;
+        showGesturePrompt(false);
+        setTray(false);
+        handleQuery(val);
+      });
+
+      // ---------- Settings Drawer & Tabs ----------
+      const tabBtns = [...document.querySelectorAll('.tab-btn')];
+      function switchTab(name) {
+        tabBtns.forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+        ['general', 'workspace', 'billing', 'privacy', 'help'].forEach(t => {
+          const p = $('panel-' + t);
+          if (p) p.hidden = t !== name;
+        });
+      }
+      tabBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+      function openSettings(tab = 'general') {
+        syncSettingsUI();
+        renderLearningProfile();
+        updateStats();
+        renderManuals(manualSearch.value);
+        switchTab(tab);
+        settingsBackdrop.classList.add('open');
+        settingsBackdrop.classList.remove('opacity-0', 'pointer-events-none');
+        settingsDrawer.classList.remove('translate-x-full');
+      }
+
+      function closeSettings() {
+        settingsBackdrop.classList.remove('open');
+        settingsBackdrop.classList.add('opacity-0', 'pointer-events-none');
+        settingsDrawer.classList.add('translate-x-full');
+      }
+
+      openSettingsBtn.addEventListener('click', () => openSettings('general'));
+      closeSettingsBtn.addEventListener('click', closeSettings);
+      settingsBackdrop.addEventListener('click', (e) => { if (e.target === settingsBackdrop) closeSettings(); });
+
+      function syncSettingsUI() {
+        const activeKey = state.settings.geminiVoice || state.settings.voicePersona || 'Koda';
+        const persona = VOICE_PERSONAS[activeKey] || VOICE_PERSONAS.Koda;
+        const savedKey = getSavedApiKey();
+
+        optVoiceEngine.value = state.settings.voiceEngine || 'gemini';
+        optVoicePersona.value = persona.geminiVoice;
+        optGeminiKey.value = savedKey;
+        personaMeta.textContent = persona.meta;
+        testVoiceBtn.innerHTML = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Test ${esc(persona.geminiVoice)}`;
+
+        optAutoCall.checked = !!state.settings.autoCall;
+        optSpeak.checked = !!state.settings.speak;
+        optProbing.checked = !!state.settings.probingEnabled;
+        optPitch.value = String(state.settings.pitch ?? 0.82);
+        pitchLabel.textContent = Number(state.settings.pitch ?? 0.82).toFixed(2);
+        optRate.value = String(state.settings.rate ?? 0.96);
+        rateLabel.textContent = Number(state.settings.rate ?? 0.96).toFixed(2) + '×';
+        optQuality.value = state.settings.quality || '4k';
+        optIntensity.value = String(state.settings.intensity ?? 1.0);
+        intensityLabel.textContent = Number(state.settings.intensity ?? 1.0).toFixed(2) + '×';
+        optReducedMotion.checked = !!state.settings.reducedMotion;
+
+        updateApiKeyUI();
+      }
+
+      toggleKeyVisBtn.addEventListener('click', () => {
+        const isHidden = optGeminiKey.type === 'password';
+        optGeminiKey.type = isHidden ? 'text' : 'password';
+        toggleKeyVisBtn.setAttribute('aria-label', isHidden ? 'Hide API key' : 'Show API key');
+        eyeIcon.innerHTML = isHidden
+          ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
+          : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+      });
+
+      saveKeyBtn.addEventListener('click', () => {
+        const val = optGeminiKey.value.trim();
+        try {
+          if (val) localStorage.setItem(GEMINI_KEY_STORAGE, val);
+          else localStorage.removeItem(GEMINI_KEY_STORAGE);
+        } catch {}
+        syncSettingsUI();
+        showToast(val ? 'Gemini API key saved — Live Connected.' : 'Key cleared.');
+      });
+
+      clearKeyBtn.addEventListener('click', () => {
+        optGeminiKey.value = '';
+        try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch {}
+        syncSettingsUI();
+        showToast('Gemini API key cleared.');
+      });
+
+      topKeyBadge.addEventListener('click', openSettingsToApiKey);
+      openKeyFromPromptBtn.addEventListener('click', openSettingsToApiKey);
+
+      optVoiceEngine.addEventListener('change', () => {
+        state.settings.voiceEngine = optVoiceEngine.value;
+        saveState();
+        syncSettingsUI();
+      });
+
+      optVoicePersona.addEventListener('change', () => {
+        const key = optVoicePersona.value;
+        const p = VOICE_PERSONAS[key] || VOICE_PERSONAS.Koda;
+        state.settings.geminiVoice = p.geminiVoice;
+        state.settings.voicePersona = p.geminiVoice;
+        state.settings.pitch = p.pitch;
+        state.settings.rate = p.rate;
+        saveState();
+        syncSettingsUI();
+      });
+
+      testVoiceBtn.addEventListener('click', () => {
+        unlockedAudio = true;
+        showGesturePrompt(false);
+        const savedKey = getSavedApiKey();
+        if (state.settings.voiceEngine === 'gemini' && !savedKey) {
+          missingKeyPrompt.hidden = false;
+          setPrompt('Add your Gemini API key in Settings to enable live responses');
+          showToast('Add your Gemini API key in Settings to test Gemini TTS.');
+          optGeminiKey.focus();
+          return;
+        }
+        const activeKey = state.settings.geminiVoice || state.settings.voicePersona || 'Koda';
+        const persona = VOICE_PERSONAS[activeKey] || VOICE_PERSONAS.Koda;
+        speak(persona.sample, true);
+        showToast(state.settings.voiceEngine === 'gemini' && savedKey
+          ? `Auditioning ${persona.geminiVoice} via Gemini TTS...`
+          : `Auditioning ${persona.geminiVoice} (baritone fallback)...`);
+      });
+
+      optAutoCall.addEventListener('change', () => { state.settings.autoCall = optAutoCall.checked; saveState(); });
+      optSpeak.addEventListener('change', () => { state.settings.speak = optSpeak.checked; if (!optSpeak.checked) stopSpeech(); saveState(); });
+      optProbing.addEventListener('change', () => { state.settings.probingEnabled = optProbing.checked; saveState(); });
+      optVoice.addEventListener('change', () => { state.settings.voiceURI = optVoice.value; saveState(); });
+      optPitch.addEventListener('input', () => { state.settings.pitch = Number(optPitch.value); pitchLabel.textContent = state.settings.pitch.toFixed(2); saveState(); });
+      optRate.addEventListener('input', () => { state.settings.rate = Number(optRate.value); rateLabel.textContent = state.settings.rate.toFixed(2) + '×'; saveState(); });
+      optQuality.addEventListener('change', () => { state.settings.quality = optQuality.value; resizeCanvas(); saveState(); showToast(`Display quality: ${optQuality.value.toUpperCase()}`); });
+      optIntensity.addEventListener('input', () => { state.settings.intensity = Number(optIntensity.value); intensityLabel.textContent = state.settings.intensity.toFixed(2) + '×'; saveState(); });
+      optReducedMotion.addEventListener('change', () => { state.settings.reducedMotion = optReducedMotion.checked; saveState(); });
+
+      micTestBtn.addEventListener('click', async () => {
+        if (!navigator.mediaDevices?.getUserMedia) { micTestResult.textContent = 'Unavailable'; micTestDot.className = 'w-2 h-2 rounded-full bg-amber-400'; return; }
+        micTestResult.textContent = 'Testing...';
+        try {
+          const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+          s.getTracks().forEach(t => t.stop());
+          micTestDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+          micTestResult.textContent = 'OK · Microphone ready';
+          micTestResult.className = 'text-xs font-mono text-emerald-300';
+        } catch {
+          micTestDot.className = 'w-2 h-2 rounded-full bg-rose-400';
+          micTestResult.textContent = 'Permission denied';
+          micTestResult.className = 'text-xs font-mono text-rose-300';
+        }
+      });
+
+      $('manageBillingBtn').addEventListener('click', () => showToast('Billing portal opens in hosted SaaS deployment.'));
+      $('upgradePlanBtn').addEventListener('click', () => showToast('Enterprise upgrade request noted.'));
+
+      // Learning profile CRUD
+      addFactBtn.addEventListener('click', () => {
+        const val = newFactInput.value.trim();
+        if (!val) return;
+        newFactInput.value = '';
+        addLearnedFact(val);
+        showToast('Preference saved.');
+      });
+      newFactInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addFactBtn.click(); } });
+      factsList.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-del-fact]');
+        if (!b) return;
+        state.learningProfile.facts.splice(Number(b.dataset.delFact), 1);
+        saveState(); renderLearningProfile();
+      });
+
+      let resetArmed = false;
+      resetProfileBtn.addEventListener('click', () => {
+        if (!resetArmed) { resetArmed = true; resetProfileBtn.textContent = 'Tap again to reset'; setTimeout(() => { resetArmed = false; resetProfileBtn.textContent = 'Reset profile'; }, 3500); return; }
+        resetArmed = false; resetProfileBtn.textContent = 'Reset profile';
+        state.learningProfile = defaultProfile(); saveState(); renderLearningProfile(); showToast('Profile reset.');
+      });
+
+      exportJsonBtn.addEventListener('click', () => downloadFile(`largus-ai-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(state, null, 2), 'application/json'));
+
+      let clearArmed = false;
+      clearMemoryBtn.addEventListener('click', () => {
+        if (!clearArmed) { clearArmed = true; clearMemoryBtn.textContent = 'Tap again to clear'; setTimeout(() => { clearArmed = false; clearMemoryBtn.textContent = 'Clear all data'; }, 3500); return; }
+        clearArmed = false; clearMemoryBtn.textContent = 'Clear all data';
+        state.orders = []; state.notes = []; state.history = []; state.learningProfile = defaultProfile();
+        saveState(); renderLearningProfile(); setPrompt(getTimeGreeting()); setMode('listening'); showToast('All local data cleared.');
+      });
+
+      // Searchable Manuals
+      function renderManuals(filter = '') {
+        const q = filter.trim().toLowerCase();
+        const items = MANUALS.filter(m => !q || m.title.toLowerCase().includes(q) || m.body.toLowerCase().includes(q) || m.tags.includes(q));
+        if (!items.length) {
+          manualList.innerHTML = '<p class="text-xs text-slate-500 py-4 text-center">No matching help articles found.</p>';
+          return;
+        }
+        manualList.innerHTML = items.map((m, idx) => `
+          <details class="manual-item rounded-2xl bg-white/[0.03] border border-white/[0.07] overflow-hidden"${idx === 0 && !q ? ' open' : ''}>
+            <summary class="flex items-center justify-between px-4 py-3.5 text-sm font-medium text-slate-100 hover:bg-white/[0.03]">
+              <span>${esc(m.title)}</span>
+              <svg class="chev w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+            </summary>
+            <div class="px-4 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <p class="text-xs leading-relaxed text-slate-300 flex-1">${esc(m.body)}</p>
+              <button type="button" data-try-manual="${m.id}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/25 transition shrink-0">
+                ${esc(m.tryLabel)}
+              </button>
+            </div>
+          </details>
+        `).join('');
+      }
+      manualSearch.addEventListener('input', () => renderManuals(manualSearch.value));
+      manualList.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-try-manual]');
+        if (!b) return;
+        const m = MANUALS.find(x => x.id === b.dataset.tryManual);
+        if (m) m.tryAction();
+      });
+
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-launch]');
+        if (!b) return;
+        closeSettings();
+        openWorkspace(b.dataset.launch);
+      });
+
+      // ---------- Embedded Workspace Modal ----------
+      function openWorkspace(kind) {
+        const meta = {
+          studios: ['Largus III', 'Website Studio'],
+          appmaker: ['Sandbox', 'App Maker'],
+          polder: ['Largus I', 'Bbz Rules / Polder'],
+          woo: ['Largus IV', 'Woo / FOI Tracker'],
+          consulent: ['Largus V', 'Consulent'],
+          cinema: ['Largus VI', 'Cinema Storyboard'],
+        }[kind] || ['Workspace', 'Module'];
+
+        wsBadge.textContent = meta[0];
+        wsTitle.textContent = meta[1];
+        workspaceBackdrop.classList.add('open');
+        workspaceBackdrop.classList.remove('opacity-0', 'pointer-events-none');
+        workspaceModal.classList.remove('scale-95');
+
+        if (kind === 'studios') mountWebsiteStudio();
+        else if (kind === 'appmaker') mountAppMaker();
+        else if (kind === 'polder') mountPolder();
+        else if (kind === 'woo') mountWoo();
+        else if (kind === 'consulent') mountConsulent();
+        else if (kind === 'cinema') mountCinema();
+      }
+
+      function closeWorkspace() {
+        workspaceBackdrop.classList.remove('open');
+        workspaceBackdrop.classList.add('opacity-0', 'pointer-events-none');
+        workspaceModal.classList.add('scale-95');
+      }
+
+      closeWorkspaceBtn.addEventListener('click', closeWorkspace);
+      workspaceBackdrop.addEventListener('click', (e) => { if (e.target === workspaceBackdrop) closeWorkspace(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (workspaceBackdrop.classList.contains('open')) closeWorkspace();
+          else if (settingsBackdrop.classList.contains('open')) closeSettings();
+        }
+      });
+
+      // 1. Website Studio Mini-App
+      function mountWebsiteStudio() {
+        wsBody.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 h-full">
+            <div class="lg:col-span-5 space-y-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Business name</label>
+                <input id="wsBiz" type="text" value="Cyclevibe Groningen" class="w-full rounded-xl bg-slate-950/90 border border-white/12 px-3 py-2 text-sm text-white outline-none focus:border-indigo-400">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Tagline / Value proposition</label>
+                <input id="wsTag" type="text" value="Same-day electric & city bike repairs in Groningen." class="w-full rounded-xl bg-slate-950/90 border border-white/12 px-3 py-2 text-sm text-white outline-none focus:border-indigo-400">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Services &amp; prices (one per line)</label>
+                <textarea id="wsOffer" rows="4" class="w-full rounded-xl bg-slate-950/90 border border-white/12 px-3 py-2 text-xs text-white outline-none focus:border-indigo-400 font-mono">Puncture repair | €15
+Full safety service | €55
+E-bike battery check | €29</textarea>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Accent color</label>
+                  <input id="wsCol" type="color" value="#6366f1" class="w-full h-10 rounded-xl bg-slate-950 border border-white/12 p-1 cursor-pointer">
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Contact email</label>
+                  <input id="wsMail" type="email" value="hello@cyclevibe.nl" class="w-full rounded-xl bg-slate-950/90 border border-white/12 px-3 py-2 text-xs text-white outline-none focus:border-indigo-400">
+                </div>
+              </div>
+              <div class="flex gap-2 pt-1">
+                <button id="wsGenBtn" type="button" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-indigo-500 hover:bg-indigo-400 text-white transition">Update preview</button>
+                <button id="wsDlBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 text-white border border-white/10 transition">Download HTML</button>
+              </div>
+            </div>
+            <div class="lg:col-span-7 flex flex-col min-h-[380px]">
+              <div class="text-[11px] font-mono text-slate-400 mb-2">Live Responsive Preview</div>
+              <iframe id="wsFrame" title="Website Studio preview" sandbox="allow-scripts" class="flex-1 w-full rounded-2xl border border-white/15 bg-white"></iframe>
+            </div>
+          </div>`;
+
+        const buildHTML = () => {
+          const name = esc($('wsBiz').value || 'My Business');
+          const tag = esc($('wsTag').value || '');
+          const col = $('wsCol').value || '#6366f1';
+          const mail = esc($('wsMail').value || 'hello@example.nl');
+          const rows = $('wsOffer').value.split('\n').filter(l => l.trim()).map(l => {
+            const [s, p] = l.split('|').map(x => esc((x || '').trim()));
+            return `<div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #e2e8f0"><span>${s}</span><strong>${p || ''}</strong></div>`;
+          }).join('');
+          return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name}</title><style>body{margin:0;font-family:system-ui,sans-serif;color:#0f172a;background:#f8fafc}header{background:linear-gradient(135deg,${col},#0f172a);color:#fff;padding:56px 24px;text-align:center}h1{margin:0 0 10px;font-size:clamp(28px,5vw,44px)}main{max-width:720px;margin:-28px auto 40px;background:#fff;border-radius:16px;padding:28px;box-shadow:0 12px 32px rgba(15,23,42,.08)}.btn{display:inline-block;margin-top:20px;background:${col};color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:600}footer{text-align:center;font-size:13px;color:#64748b;padding:20px}</style></head><body><header><h1>${name}</h1><p style="opacity:.9;max-width:520px;margin:0 auto">${tag}</p></header><main><h2 style="margin-top:0">Services &amp; Pricing</h2>${rows}<a class="btn" href="mailto:${mail}">Book via email</a></main><footer>&copy; ${new Date().getFullYear()} ${name} · Built with Largus Website Studio</footer></body></html>`;
+        };
+        const render = () => { $('wsFrame').srcdoc = buildHTML(); };
+        $('wsGenBtn').addEventListener('click', render);
+        $('wsDlBtn').addEventListener('click', () => downloadFile('website.html', buildHTML(), 'text/html;charset=utf-8'));
+        render();
+      }
+
+      // 2. App Maker Mini-App
+      function mountAppMaker() {
+        const PRESETS = {
+          tip: `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;font-family:system-ui,sans-serif;background:#0b1020;color:#f1f5f9;padding:24px;display:grid;place-items:center;min-height:92vh}.c{width:100%;max-width:340px;background:#141b2e;border-radius:18px;padding:22px;border:1px solid #ffffff1a}input{width:100%;padding:10px;border-radius:10px;border:1px solid #334155;background:#0b1020;color:#fff;font-size:16px;box-sizing:border-box;margin:6px 0 14px}h2{margin:0 0 12px}.tot{font-size:28px;font-weight:700;color:#38bdf8;margin-top:8px}</style></head><body><div class="c"><h2>Tip Calculator</h2><label>Bill (€)</label><input id="b" type="number" value="65"><label>Tip % (<span id="tp">15</span>%)</label><input id="t" type="range" min="0" max="30" value="15"><label>People</label><input id="p" type="number" min="1" value="2"><div class="tot" id="out">€37.38 / person</div></div><script>const u=()=>{const b=+document.getElementById('b').value||0,t=+document.getElementById('t').value||0,p=Math.max(1,+document.getElementById('p').value||1);document.getElementById('tp').textContent=t;document.getElementById('out').textContent='€'+((b*(1+t/100))/p).toFixed(2)+' / person'};document.querySelectorAll('input').forEach(i=>i.oninput=u);u();<\/script></body></html>`,
+          pomodoro: `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;font-family:system-ui,sans-serif;background:#0b1020;color:#f1f5f9;display:grid;place-items:center;min-height:92vh}.c{text-align:center;background:#141b2e;padding:32px;border-radius:20px;border:1px solid #ffffff1a;width:300px}.time{font-size:52px;font-weight:700;font-variant-numeric:tabular-nums;color:#a78bfa;margin:12px 0}button{background:#7c3aed;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:600;cursor:pointer;margin:4px}</style></head><body><div class="c"><h3>Focus Timer</h3><div class="time" id="t">25:00</div><button id="go">Start</button><button id="rs" style="background:#334155">Reset</button></div><script>let s=1500,iv=null;const show=()=>{document.getElementById('t').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};document.getElementById('go').onclick=e=>{if(iv){clearInterval(iv);iv=null;e.target.textContent='Start'}else{e.target.textContent='Pause';iv=setInterval(()=>{if(s>0){s--;show()}else{clearInterval(iv);iv=null}},1000)}};document.getElementById('rs').onclick=()=>{clearInterval(iv);iv=null;s=1500;document.getElementById('go').textContent='Start';show()};<\/script></body></html>`,
+          counter: `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;font-family:system-ui,sans-serif;background:#0b1020;color:#f1f5f9;display:grid;place-items:center;min-height:92vh}.c{text-align:center;background:#141b2e;padding:30px;border-radius:20px;border:1px solid #ffffff1a;width:280px}.n{font-size:64px;font-weight:700;color:#34d399}button{font-size:20px;width:56px;height:56px;border-radius:14px;border:0;background:#334155;color:#fff;cursor:pointer;margin:6px}</style></head><body><div class="c"><div>Daily Habit Reps</div><div class="n" id="n">0</div><button onclick="v(-1)">−</button><button onclick="v(1)" style="background:#10b981;color:#022c22">+</button></div><script>let c=0;function v(d){c=Math.max(0,c+d);document.getElementById('n').textContent=c}<\/script></body></html>`,
+        };
+
+        wsBody.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 h-full">
+            <div class="lg:col-span-5 flex flex-col gap-3">
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-preset="tip" class="px-3 py-1.5 rounded-full text-xs bg-white/10 hover:bg-white/15 text-slate-200 border border-white/10">Tip Calculator</button>
+                <button type="button" data-preset="pomodoro" class="px-3 py-1.5 rounded-full text-xs bg-white/10 hover:bg-white/15 text-slate-200 border border-white/10">Focus Timer</button>
+                <button type="button" data-preset="counter" class="px-3 py-1.5 rounded-full text-xs bg-white/10 hover:bg-white/15 text-slate-200 border border-white/10">Habit Counter</button>
+              </div>
+              <label class="text-xs text-slate-400">Single-file HTML source (editable)</label>
+              <textarea id="amCode" rows="12" class="flex-1 w-full rounded-xl bg-slate-950/90 border border-white/12 p-3 text-[11px] font-mono text-cyan-100 outline-none focus:border-fuchsia-400"></textarea>
+              <div class="flex gap-2">
+                <button id="amRun" type="button" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-fuchsia-500 hover:bg-fuchsia-400 text-white transition">Run preview</button>
+                <button id="amCopy" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 text-white border border-white/10">Copy</button>
+                <button id="amDl" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 text-white border border-white/10">Download</button>
+              </div>
+            </div>
+            <div class="lg:col-span-7 flex flex-col min-h-[380px]">
+              <div class="text-[11px] font-mono text-slate-400 mb-2">Sandboxed Live App</div>
+              <iframe id="amFrame" title="App Maker preview" sandbox="allow-scripts" class="flex-1 w-full rounded-2xl border border-white/15 bg-[#0b1020]"></iframe>
+            </div>
+          </div>`;
+
+        const run = () => { $('amFrame').srcdoc = $('amCode').value; };
+        $('amCode').value = PRESETS.tip;
+        run();
+        wsBody.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+          $('amCode').value = PRESETS[b.dataset.preset];
+          run();
+        }));
+        $('amRun').addEventListener('click', run);
+        $('amCopy').addEventListener('click', () => copyText($('amCode').value));
+        $('amDl').addEventListener('click', () => downloadFile('app.html', $('amCode').value, 'text/html;charset=utf-8'));
+      }
+
+      // 3. Polder Two-Channel Ledger Mini-App
+      function mountPolder() {
+        const render = () => {
+          const sumA = state.polder.filter(x => x.ch === 'A').reduce((a, b) => a + Number(b.amount || 0), 0);
+          const sumB = state.polder.filter(x => x.ch === 'B').reduce((a, b) => a + Number(b.amount || 0), 0);
+          wsBody.innerHTML = `
+            <div class="space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="rounded-2xl bg-cyan-500/10 border border-cyan-400/20 p-4">
+                  <div class="text-xs font-mono text-cyan-300 uppercase">Channel A · Household</div>
+                  <div class="text-2xl font-mono font-semibold text-white mt-1">€${sumA.toFixed(2)}</div>
+                </div>
+                <div class="rounded-2xl bg-amber-500/10 border border-amber-400/20 p-4">
+                  <div class="text-xs font-mono text-amber-300 uppercase">Channel B · Business</div>
+                  <div class="text-2xl font-mono font-semibold text-white mt-1">€${sumB.toFixed(2)}</div>
+                </div>
+              </div>
+              <p class="text-xs text-slate-400">Channels are kept strictly separate and never merged into one balance. Admin support only.</p>
+              <form id="pForm" class="flex flex-wrap gap-2">
+                <select id="pCh" class="rounded-xl bg-slate-950 border border-white/12 px-3 py-2 text-xs text-white">
+                  <option value="A">Channel A (Household)</option>
+                  <option value="B">Channel B (Business)</option>
+                </select>
+                <input id="pLab" type="text" placeholder="Label" required class="flex-1 min-w-[140px] rounded-xl bg-slate-950 border border-white/12 px-3 py-2 text-xs text-white">
+                <input id="pAmt" type="number" step="0.01" placeholder="EUR" required class="w-28 rounded-xl bg-slate-950 border border-white/12 px-3 py-2 text-xs text-white">
+                <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Add</button>
+              </form>
+              <div class="space-y-2">${state.polder.map((x, i) => `
+                <div class="flex items-center justify-between rounded-xl bg-white/[0.03] border border-white/[0.07] px-4 py-2.5 text-xs">
+                  <span><strong class="font-mono ${x.ch === 'A' ? 'text-cyan-300' : 'text-amber-300'}">${x.ch}</strong> · ${esc(x.label)}</span>
+                  <div class="flex items-center gap-3"><span class="font-mono text-white">€${Number(x.amount).toFixed(2)}</span><button type="button" data-pdel="${i}" class="text-slate-500 hover:text-rose-300">×</button></div>
+                </div>`).join('')}
+              </div>
+            </div>`;
+          $('pForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            state.polder.unshift({ ch: $('pCh').value, label: $('pLab').value.trim(), amount: Number($('pAmt').value) || 0 });
+            saveState(); render();
+          });
+          wsBody.querySelectorAll('[data-pdel]').forEach(b => b.addEventListener('click', () => {
+            state.polder.splice(Number(b.dataset.pdel), 1); saveState(); render();
+          }));
+        };
+        render();
+      }
+
+      // 4. Woo / FOI Deadline Tracker Mini-App
+      function mountWoo() {
+        const LAWS = {
+          NL_WOO: { name: 'Netherlands — Woo (28 cal. days + 14 ext.)', base: 28, ext: 14 },
+          UK_FOIA: { name: 'UK — FOIA (20 working days ≈ 28 cal.)', base: 28, ext: 28 },
+          US_FOIA: { name: 'US — FOIA (20 working days ≈ 28 cal.)', base: 28, ext: 14 },
+          EU_1049: { name: 'EU — Reg. 1049/2001 (15 working days ≈ 21 cal.)', base: 21, ext: 21 },
+          JM_ATI: { name: 'Jamaica — ATI Act (30 days + 30 ext.)', base: 30, ext: 30 },
+        };
+        wsBody.innerHTML = `
+          <div class="max-w-lg space-y-4">
+            <p class="text-xs text-slate-400">Calculate earliest statutory response and extension deadlines. Public holidays are excluded so dates are conservatively early.</p>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Jurisdiction</label>
+              <select id="wooLaw" class="w-full rounded-xl bg-slate-950 border border-white/12 px-3 py-2.5 text-sm text-white">
+                ${Object.entries(LAWS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Date received</label>
+              <input id="wooDate" type="date" value="${new Date().toISOString().slice(0, 10)}" class="w-full rounded-xl bg-slate-950 border border-white/12 px-3 py-2.5 text-sm text-white">
+            </div>
+            <div id="wooOut" class="grid grid-cols-2 gap-3 pt-2"></div>
+          </div>`;
+        const calc = () => {
+          const law = LAWS[$('wooLaw').value];
+          const d = new Date($('wooDate').value + 'T00:00:00Z');
+          if (isNaN(d.getTime())) return;
+          const add = n => new Date(d.getTime() + n * 86400000).toISOString().slice(0, 10);
+          $('wooOut').innerHTML = `
+            <div class="rounded-2xl bg-amber-500/10 border border-amber-400/20 p-4"><div class="text-[11px] font-mono text-amber-300">Base deadline</div><div class="text-lg font-mono text-white mt-1">${add(law.base)}</div></div>
+            <div class="rounded-2xl bg-cyan-500/10 border border-cyan-400/20 p-4"><div class="text-[11px] font-mono text-cyan-300">With max extension</div><div class="text-lg font-mono text-white mt-1">${add(law.base + law.ext)}</div></div>`;
+        };
+        $('wooLaw').addEventListener('change', calc);
+        $('wooDate').addEventListener('change', calc);
+        calc();
+      }
+
+      // 5. Consulent Mini-App
+      function mountConsulent() {
+        const ROUTES = {
+          bezwaar: ['Bezwaar (Awb art. 6:7)', 'Betreft: bezwaarschrift\n\nGeachte heer/mevrouw,\n\nHierbij maak ik tijdig bezwaar tegen uw besluit van [datum] (kenmerk: [kenmerk]).\n\nMet vriendelijke groet,\n[Uw naam]'],
+          default: ['Ingebrekestelling (Awb art. 4:17)', 'Betreft: ingebrekestelling\n\nGeachte heer/mevrouw,\n\nDe wettelijke beslistermijn op mijn aanvraag is verstreken. Ik verzoek u binnen twee weken alsnog te beslissen.\n\nMet vriendelijke groet,\n[Uw naam]'],
+          complaint: ['Klacht (Awb hoofdstuk 9)', 'Betreft: formele klacht\n\nGeachte heer/mevrouw,\n\nHierbij dien ik een klacht in over de behandeling op [datum].\n\nMet vriendelijke groet,\n[Uw naam]'],
+        };
+        wsBody.innerHTML = `
+          <div class="space-y-4">
+            <p class="text-xs text-slate-400">Information only, not legal advice. Free personal legal advice: <strong class="text-slate-200">Het Juridisch Loket (0800-8020)</strong>.</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-rt="bezwaar" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-cyan-500/20 text-cyan-200 border border-cyan-400/25">Bezwaar</button>
+              <button type="button" data-rt="default" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white/10 text-white border border-white/10">Ingebrekestelling</button>
+              <button type="button" data-rt="complaint" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white/10 text-white border border-white/10">Klacht</button>
+            </div>
+            <div id="rtHead" class="text-sm font-semibold text-white"></div>
+            <textarea id="rtLetter" rows="9" class="w-full rounded-2xl bg-slate-950/90 border border-white/12 p-4 text-xs font-mono text-slate-200"></textarea>
+            <button id="rtCopy" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950">Copy Dutch draft</button>
+          </div>`;
+        const show = k => { $('rtHead').textContent = ROUTES[k][0]; $('rtLetter').value = ROUTES[k][1]; };
+        wsBody.querySelectorAll('[data-rt]').forEach(b => b.addEventListener('click', () => show(b.dataset.rt)));
+        $('rtCopy').addEventListener('click', () => copyText($('rtLetter').value));
+        show('bezwaar');
+      }
+
+      // 6. Cinema Storyboard Mini-App
+      function mountCinema() {
+        wsBody.innerHTML = `
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="cnIdea" type="text" value="A courier races across Groningen at dusk in the rain" class="rounded-xl bg-slate-950 border border-white/12 px-3 py-2 text-sm text-white">
+              <select id="cnLook" class="rounded-xl bg-slate-950 border border-white/12 px-3 py-2 text-sm text-white">
+                <option>35mm film, warm highlights</option>
+                <option>Clean digital cinema, HDR</option>
+                <option>Neon night, wet reflections</option>
+              </select>
+            </div>
+            <button id="cnGen" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-500 hover:bg-rose-400 text-white">Compile shot prompts</button>
+            <div id="cnOut" class="space-y-2.5"></div>
+          </div>`;
+        const build = () => {
+          const idea = esc($('cnIdea').value.trim());
+          const look = esc($('cnLook').value);
+          const shots = [
+            ['Shot 1 · Wide · Crane down · 24mm', `Establishing view: ${idea}. ${look}. Aspect 16:9, 5 seconds.`],
+            ['Shot 2 · Medium · Tracking · 35mm', `Lead moves purposefully through the scene: ${idea}. ${look}. Aspect 16:9, 5 seconds.`],
+            ['Shot 3 · Close-up · Push-in · 85mm', `Focus on determination and atmosphere: ${idea}. ${look}. Aspect 16:9, 4 seconds.`],
+          ];
+          $('cnOut').innerHTML = shots.map(([h, p]) => `
+            <div class="rounded-2xl bg-white/[0.03] border border-white/[0.08] p-4">
+              <div class="text-xs font-mono text-rose-300 mb-1">${h}</div>
+              <p class="text-xs text-slate-200">${p}</p>
+            </div>`).join('');
+        };
+        $('cnGen').addEventListener('click', build);
+        build();
+      }
+
+      // ---------- Boot: Always Live · Connected ----------
+      syncSettingsUI();
+      renderLearningProfile();
+      renderManuals();
+      updateStats();
+
+      callActive = true;
+      micMuted = false;
+      const openingGreeting = getTimeGreeting();
+      setPrompt(openingGreeting);
+      setMode('listening');
+      updateCallUI();
+
+      pendingGreetingSpeech = openingGreeting;
+      try {
+        startContinuousListening();
+        startMicAnalyser();
+        speak(openingGreeting, false);
+      } catch {
+        showGesturePrompt(true);
+      }
+    })();
+  </script>
+</body>
+</html>
