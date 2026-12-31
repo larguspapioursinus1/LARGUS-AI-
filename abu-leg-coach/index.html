@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Abu leg coach</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A simulation of Abu, an AI coach that encourages a person practising with a robotic leg.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Public+Sans:wght@400;600&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}body{margin:0;color-scheme:light;background:#e9efe8;color:#10242b;font:17px/1.5 "Public Sans",Arial,sans-serif}
+h1,h2{font-family:Oswald,"Arial Narrow",Arial,sans-serif;font-weight:600;line-height:1.08;margin:0}h1{font-size:clamp(32px,5vw,50px)}h2{font-size:28px}
+p{margin:10px 0 0;max-width:66ch}.in{max-width:1180px;margin:auto;padding:28px 20px}
+.top{background:#1c4a52;color:#e9efe8}.top .in{padding-bottom:0}
+.stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:30px;align-items:end;margin-top:16px}
+svg{display:block;width:100%;height:auto}
+.say{background:#e9efe8;color:#10242b;padding:22px;margin-bottom:18px}.say p{font:600 25px/1.25 Oswald,"Arial Narrow",Arial,sans-serif;min-height:94px;margin:6px 0 0}
+.num{display:flex;gap:28px;margin-bottom:26px}.num b{display:block;font:600 40px/1 Oswald,Arial,sans-serif}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button{font:600 16px "Public Sans",Arial,sans-serif;min-height:46px;padding:0 18px;border:2px solid #10242b;background:transparent;color:#10242b;cursor:pointer}
+button.go{background:#f2542d;border-color:#f2542d}button:hover{background:#10242b;color:#e9efe8}button:focus-visible,input:focus-visible{outline:3px solid #f2542d;outline-offset:3px}
+label{display:block;font-weight:600;margin-top:18px}input[type=range]{width:100%;height:44px;accent-color:#c83a16}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+ol{list-style:none;margin:14px 0 0;padding:0;max-height:270px;overflow:auto}ol li{padding:9px 0;border-top:1px solid #8fa9a5}
+.how{background:#10242b;color:#e9efe8}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin-top:18px}.three h3{margin:0;font-size:19px}
+.warn{background:#f2542d}.warn .in{padding-block:18px}.warn p{margin:0;max-width:none;font-weight:600}
+@media(max-width:760px){.stage,.two,.three{grid-template-columns:minmax(0,1fr)}.stage svg{max-height:330px}}
+</style></head><body>
+<div class="warn"><div class="in"><p>Simulation. No real leg, patient or brain signal is connected. This is not a medical device.</p></div></div>
+<header class="top"><div class="in"><h1>Abu coaches a person learning to walk with a robotic leg</h1>
+<p>Press start, then change how it feels. Abu adjusts the pace and what he says.</p>
+<div class="stage"><svg viewBox="0 0 520 400" role="img" aria-label="Simulated robotic leg walking"><rect y="352" width="520" height="48" fill="#12313a"/><g id="marks" fill="#8fa9a5"></g>
+<g id="thigh" transform="translate(260 70)"><path d="M-46-50H46L32 98Q0 122-32 98Z" fill="#8fa9a5"/><path d="M8-50H46L32 98Q18 110 8 111Z" fill="#6d8985"/>
+<g id="shin" transform="translate(0 124)"><path d="M-17 20H17L12 128H-12Z" fill="#e9efe8"/><path d="M3 20H17L12 128H3Z" fill="#bfd0cc"/><path d="M-16 126H16L24 142 72 152Q80 160 70 162H-20Q-26 142-16 126Z" fill="#10242b"/><circle r="29" fill="#f2542d"/><circle r="11" fill="#10242b"/></g></g></svg>
+<div><div class="say" aria-live="polite"><b>Abu says</b><p id="say">Good to see you. Start when you are ready.</p></div>
+<div class="num"><div><b id="steps">0</b>steps</div><div><b id="goal">40</b>goal</div><div><b id="pace">50</b>steps a minute</div></div></div></div></div></header>
+<main class="in two"><section><h2>Your session</h2><div class="row"><button class="go" id="go">Start</button><button id="again">Start over</button><button id="voice" aria-pressed="false">Voice off</button></div>
+<label for="feel">How hard does it feel? <span id="fv">4 out of 10</span></label><input id="feel" type="range" min="1" max="10" value="4">
+<div class="row"><button id="tired">I am tired</button><button id="hurts">It hurts</button></div></section>
+<section><h2>What Abu decided</h2><ol id="log"></ol></section></main>
+<section class="how"><div class="in"><h2>What this shows, and what it does not</h2><div class="three"><div><h3>It listens to the person</h3><p>The person’s own rating comes first. A high rating slows the leg down.</p></div><div><h3>It stops for pain</h3><p>“It hurts” ends the session at once. Abu refers the person to their therapist and gives no medical advice.</p></div><div><h3>It proves nothing yet</h3><p>Abu follows simple written rules here. Whether encouragement helps must be tested with a clinical partner and ethics approval.</p></div></div><p style="margin-top:28px">Abu is a concept by Largus International, Groningen, the Netherlands.</p></div></section>
+<script>{
+const $=i=>document.getElementById(i);let on=false,ph=0,n=0,goal=40,last=0,halt=false,voice=false,ls=0;
+const cheer=["That step was steady.","You are finding the rhythm.","Keep looking ahead, not down.","Nice. The knee is following you."];
+const paceOf=f=>f>=8?24:f>=6?38:f>=3?50:60;
+const say=(t,why)=>{$('say').textContent=t;const li=document.createElement('li');li.textContent=why+' Abu: “'+t+'”';$('log').prepend(li);if(voice&&'speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';speechSynthesis.speak(u)}};
+const draw=()=>{const a=Math.sin(ph)*24,k=Math.max(0,Math.sin(ph+1.2))*46;$('thigh').setAttribute('transform',`translate(260 70) rotate(${-a})`);$('shin').setAttribute('transform',`translate(0 124) rotate(${k})`);const o=(ph*30)%90;$('marks').innerHTML=[0,1,2,3,4,5,6].map(i=>`<rect x="${i*90-o}" y="372" width="46" height="6"/>`).join('');$('steps').textContent=n;$('goal').textContent=goal;$('pace').textContent=on?paceOf(+$('feel').value):0};
+const stop=()=>{on=false;$('go').textContent='Start';draw()};
+const tick=t=>{if(!on)return;const dt=Math.min(.1,(t-last)/1000);last=t;ph+=dt*paceOf(+$('feel').value)/60*2*Math.PI;const s=Math.floor(ph/(2*Math.PI));if(s>ls){ls=s;n++;if(n>=goal){say('You reached your goal. Rest now, you earned it.','Goal reached.');stop();return}if(n%8==0)say(cheer[(n/8-1)%4],n+' steps.')}draw();requestAnimationFrame(tick)};
+$('go').onclick=()=>{if(halt){say('Please speak with your therapist first. Use “Start over” for a new demo.','Session is closed after pain.');return}if(on){stop();say('Paused. Take the time you need.','Paused.');return}if(n>=goal){n=0}on=true;$('go').textContent='Pause';last=performance.now();say('Here we go. One step at a time.','Session started.');requestAnimationFrame(tick)};
+$('again').onclick=()=>{stop();ph=0;n=0;ls=0;goal=40;halt=false;$('feel').value=4;$('fv').textContent='4 out of 10';$('log').textContent='';say('Good to see you. Start when you are ready.','New session.');draw()};
+$('feel').oninput=()=>{$('fv').textContent=$('feel').value+' out of 10';draw()};
+$('feel').onchange=()=>{const f=+$('feel').value;say(f>=8?'That is hard work. I am slowing down.':f>=6?'Let us take it a little easier.':f>=3?'This is a good level. Stay here.':'This looks easy for you. A little faster.','Feels like '+f+' out of 10, pace set to '+paceOf(f)+'.')};
+$('tired').onclick=()=>{goal=Math.max(n+4,Math.min(goal,n+10));say('Thank you for telling me. Only '+(goal-n)+' more steps, then we rest.','Tired, goal lowered to '+goal+'.');draw()};
+$('hurts').onclick=()=>{halt=true;stop();say('We stop now. Please tell your therapist what you felt.','Pain reported, session ended.')};
+$('voice').onclick=()=>{voice=!voice;$('voice').textContent=voice?'Voice on':'Voice off';$('voice').setAttribute('aria-pressed',voice);if(!voice&&'speechSynthesis'in window)speechSynthesis.cancel()};
+draw();
+}</script></body></html>
