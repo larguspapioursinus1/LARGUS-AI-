@@ -1,0 +1,55 @@
+/* Alleen ter inzage */
+body, body *, body ::selection {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+body, body * {
+  -webkit-touch-callout: none;
+}
+img {
+  -webkit-user-drag: none;
+}
+body input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]),
+body textarea,
+body [contenteditable]:not([contenteditable="false"]),
+body [contenteditable]:not([contenteditable="false"]) *,
+body input::selection,
+body textarea::selection {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+@media screen {
+  html.inhoud-afgeschermd body,
+  html.inhoud-afgeschermd dialog[open]:not(#document-venster),
+  html.inhoud-afgeschermd .document-paneel,
+  html.inhoud-afgeschermd :fullscreen {
+    filter: blur(12px) !important;
+  }
+}
+
+.ioortco-afdrukmelding { display: none; }
+
+@media print {
+  html, body {
+    overflow: visible !important;
+    filter: none !important;
+    background: #FFFFFF !important;
+  }
+  html body > *:not(.ioortco-afdrukmelding) {
+    display: none !important;
+  }
+  html body > .ioortco-afdrukmelding {
+    display: block !important;
+    visibility: visible !important;
+    filter: none !important;
+    margin: 0;
+    padding: 24px;
+    color: #000000;
+    font: 20px/1.4 Arial, sans-serif;
+  }
+  dialog::backdrop { display: none !important; }
+}

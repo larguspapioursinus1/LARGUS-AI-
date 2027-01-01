@@ -398,3 +398,35 @@ a { overflow-wrap: break-word; }
   html { scroll-behavior: auto; }
   #ship, [data-curse], [data-restored] { transition: none; }
 }
+
+/* Auteursrecht */
+.auteursrecht-melding {
+  margin: 0 0 28px;
+  padding: 14px 16px;
+  background: var(--lint-soft);
+  border: 1px solid var(--lint);
+  border-left: 5px solid var(--lint-dark);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.auteursrecht-melding p { margin: 0; }
+.auteursrecht-melding .auteursrecht-titel {
+  margin-bottom: 4px;
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--lint-dark);
+}
+.auteursrecht-melding a, .footer-auteursrecht a {
+  color: var(--lint-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.auteursrecht-melding a:hover, .footer-auteursrecht a:hover { color: var(--lint); }
+.footer-auteursrecht {
+  max-width: 960px;
+  margin: 6px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--grey-line);
+  font-size: 13px;
+  line-height: 1.5;
+}
